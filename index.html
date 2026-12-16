@@ -6,8 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b30">
   <title>Sara Bank</title>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       min-height: 100vh;
@@ -16,13 +18,19 @@
       color: white;
       font-family: Arial, sans-serif;
     }
-    .container { max-width: 430px; margin: 25px auto; }
+
+    .container {
+      max-width: 430px;
+      margin: 25px auto;
+    }
+
     .logo {
       text-align: center;
       color: #d8b66a;
       font: 38px Georgia, serif;
       letter-spacing: 3px;
     }
+
     .subtitle {
       text-align: center;
       color: #aab4c6;
@@ -30,6 +38,7 @@
       letter-spacing: 3px;
       margin: 10px 0 38px;
     }
+
     .card {
       background: linear-gradient(140deg,#1d2c46,#101b30);
       border: 1px solid #b99b58;
@@ -37,9 +46,17 @@
       padding: 25px;
       margin-bottom: 25px;
     }
+
     .gold { color: #d8b66a; }
+
     h2 { font: normal 25px Georgia,serif; }
-    p { color: #aab4c6; line-height: 1.6; font-size: 14px; }
+
+    p {
+      color: #aab4c6;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
     input {
       display: block;
       width: 100%;
@@ -51,6 +68,7 @@
       color: white;
       font-size: 15px;
     }
+
     button {
       width: 100%;
       padding: 15px;
@@ -63,12 +81,20 @@
       font-size: 14px;
       cursor: pointer;
     }
+
     button.secondary {
       background: transparent;
       color: #d8b66a;
       border: 1px solid #b99b58;
     }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
     .hidden { display: none; }
+
     #message {
       margin-top: 18px;
       padding: 12px;
@@ -78,6 +104,31 @@
       line-height: 1.5;
       overflow-wrap: anywhere;
     }
+
+    .player-item {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 15px;
+      margin-top: 12px;
+      border: 1px solid #45516a;
+      border-radius: 10px;
+      background: #18253b;
+    }
+
+    .player-item strong {
+      color: #d8b66a;
+      font-size: 16px;
+    }
+
+    .player-item span {
+      font-size: 19px;
+    }
+
+    .player-item small {
+      color: #aab4c6;
+    }
+
     .footer {
       text-align: center;
       color: #78869d;
@@ -86,33 +137,46 @@
     }
   </style>
 </head>
+
 <body>
   <main class="container">
+
     <div class="logo">SARA BANK</div>
     <div class="subtitle">YOUR PERSONAL GAME BANK</div>
 
     <section class="card">
       <div class="gold">PRIVATE BANKING</div>
       <h2>La tua banca personale.</h2>
-      <p>Gestisci il tuo conto, gioca con i tuoi amici
-      e ricevi i messaggi di Sara.</p>
+      <p>
+        Gestisci il tuo conto, gioca con i tuoi amici
+        e ricevi i messaggi di Sara.
+      </p>
     </section>
 
     <section id="auth">
       <h2 id="formTitle">Accedi al tuo conto</h2>
 
       <form id="registerForm" class="hidden">
-        <input id="nickname" placeholder="Nickname" required maxlength="24">
-        <input id="registerEmail" type="email" placeholder="Email" required>
+        <input id="nickname" placeholder="Nickname"
+          required maxlength="24">
+
+        <input id="registerEmail" type="email"
+          placeholder="Email" required>
+
         <input id="registerPassword" type="password"
           placeholder="Password (almeno 8 caratteri)"
           minlength="8" required>
+
         <button type="submit">CREA ACCOUNT</button>
       </form>
 
       <form id="loginForm">
-        <input id="loginEmail" type="email" placeholder="Email" required>
-        <input id="loginPassword" type="password" placeholder="Password" required>
+        <input id="loginEmail" type="email"
+          placeholder="Email" required>
+
+        <input id="loginPassword" type="password"
+          placeholder="Password" required>
+
         <button type="submit">ACCEDI</button>
       </form>
 
@@ -122,40 +186,49 @@
     </section>
 
     <section id="account" class="card hidden">
+
       <div class="gold">CONTO PERSONALE</div>
       <h2 id="welcome">Benvenuto!</h2>
-      
-<p>Il tuo account Sara Bank è attivo.</p>
+      <p>Il tuo account Sara Bank è attivo.</p>
 
-<div class="card">
-  <div class="gold">LE TUE PARTITE</div>
-  <h2>Crea una partita</h2>
-  <p>Apri una nuova partita e invita i tuoi amici.</p>
-  <button id="createGameButton">CREA PARTITA</button>
+      <div class="card">
+        <div class="gold">LE TUE PARTITE</div>
 
-  <h2>Unisciti a una partita</h2>
-  <p>Inserisci il codice ricevuto da un altro giocatore.</p>
-  <input id="inviteCode" placeholder="Codice d'invito">
-  <button id="joinGameButton">UNISCITI</button>
+        <h2>Crea una partita</h2>
+        <p>Apri una nuova partita e invita i tuoi amici.</p>
+        <button id="createGameButton">CREA PARTITA</button>
 
-  <div id="gameInfo" class="hidden">
-    <h2>La tua partita</h2>
-    <p>Codice d'invito:</p>
-    <h2 id="gameCode" class="gold"></h2>
-    <button id="copyCodeButton" class="secondary">COPIA CODICE</button>
-  </div> 
-  <div id="playersSection" class="hidden">
-  <h2>GIOCATORI</h2>
-  <div id="playersList"></div>
-</div>
-</div>
+        <h2>Unisciti a una partita</h2>
+        <p>Inserisci il codice ricevuto da un altro giocatore.</p>
 
-<button id="logoutButton" class="secondary">ESCI</button>
+        <input id="inviteCode" placeholder="Codice d'invito">
+        <button id="joinGameButton">UNISCITI</button>
+
+        <div id="gameInfo" class="hidden">
+          <h2>La tua partita</h2>
+          <p>Codice d'invito:</p>
+          <h2 id="gameCode" class="gold"></h2>
+          <button id="copyCodeButton" class="secondary">
+            COPIA CODICE
+          </button>
+        </div>
+
+        <div id="playersSection" class="hidden">
+          <h2>GIOCATORI</h2>
+          <div id="playersList"></div>
+        </div>
+      </div>
+
+      <button id="logoutButton" class="secondary">ESCI</button>
 
     </section>
 
     <div id="message" class="hidden" role="status"></div>
-    <div class="footer">SARA BANK · SOLO PER USO NEL GIOCO</div>
+
+    <div class="footer">
+      SARA BANK · SOLO PER USO NEL GIOCO
+    </div>
+
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -168,106 +241,144 @@
     );
 
     const $ = id => document.getElementById(id);
+
     let registering = false;
+    let currentGameId = null;
 
     function showMessage(text) {
       $("message").textContent = text;
       $("message").classList.remove("hidden");
     }
-    
-let currentGameId = null;
 
-async function createGame() {
-  const button = $("createGameButton");
-  button.disabled = true;
+    // CREA UNA PARTITA
+    async function createGame() {
+      const button = $("createGameButton");
+      button.disabled = true;
 
-  const { data, error } = await client.rpc("create_game");
+      try {
+        const { data, error } = await client.rpc("create_game");
 
-  button.disabled = false;
+        if (error) {
+          showMessage("Errore: " + error.message);
+          return;
+        }
 
-  if (error) {
-    showMessage("Errore: " + error.message);
-    return;
-  }
+        const game = data[0];
+        currentGameId = game.game_id;
 
-  const game = data[0];
-  currentGameId = game.game_id;
+        $("gameCode").textContent = game.invite_code;
+        $("gameInfo").classList.remove("hidden");
 
-  $("gameCode").textContent = game.invite_code;
-  $("gameInfo").classList.remove("hidden");
+        await loadPlayers();
 
-  await loadPlayers();
-  
-  showMessage("Partita creata correttamente!");
-}
+        showMessage("Partita creata correttamente!");
 
-async function joinGame() {
-  const code = $("inviteCode").value.trim().toUpperCase();
+      } catch (error) {
+        showMessage("Errore: " + error.message);
+      } finally {
+        button.disabled = false;
+      }
+    }
 
-  if (!code) {
-    showMessage("Inserisci un codice d'invito.");
-    return;
-  }
-async function loadPlayers() {
-  if (!currentGameId) return;
+    // UNISCITI A UNA PARTITA
+    async function joinGame() {
+      const button = $("joinGameButton");
+      const code = $("inviteCode").value.trim().toUpperCase();
 
-  const { data, error } = await client
-    .from("game_members")
-    .select("id, nickname, balance, status")
-    .eq("game_id", currentGameId)
-    .order("created_at", { ascending: true });
+      if (!code) {
+        showMessage("Inserisci un codice d'invito.");
+        return;
+      }
 
-  if (error) {
-    showMessage("Errore nel caricamento dei giocatori: " + error.message);
-    return;
-  }
+      button.disabled = true;
 
-  const list = $("playersList");
-  list.innerHTML = "";
+      try {
+        const { data, error } = await client.rpc("join_game", {
+          p_invite_code: code
+        });
 
-  data.forEach(player => {
-    const item = document.createElement("div");
-    item.className = "player-item";
+        if (error) {
+          showMessage("Impossibile unirsi: " + error.message);
+          return;
+        }
 
-    item.innerHTML = `
-      <strong>${player.nickname}</strong>
-      <span>${Number(player.balance).toFixed(2)} €</span>
-      <small>${player.status === "bankrupt" ? "Bancarotta" : "Attivo"}</small>
-    `;
+        currentGameId = data[0].game_id;
 
-    list.appendChild(item);
-  });
+        $("gameCode").textContent = data[0].invite_code;
+        $("gameInfo").classList.remove("hidden");
 
-  $("playersSection").classList.remove("hidden");
-}
-  const { data, error } = await client.rpc("join_game", {
-    p_invite_code: code
-  });
+        await loadPlayers();
 
-  if (error) {
-    showMessage("Impossibile unirsi: " + error.message);
-    return;
-  }
+        showMessage("Ti sei unito alla partita!");
 
-  currentGameId = data[0].game_id;
+      } catch (error) {
+        showMessage("Errore: " + error.message);
+      } finally {
+        button.disabled = false;
+      }
+    }
 
-  $("gameCode").textContent = data[0].invite_code;
-  $("gameInfo").classList.remove("hidden");
+    // CARICA I GIOCATORI
+    async function loadPlayers() {
+      if (!currentGameId) return;
 
-  await loadPlayers();
-  
-  showMessage("Ti sei unito alla partita!");
-}
+      const { data, error } = await client
+        .from("game_members")
+        .select("id, nickname, balance, status, created_at")
+        .eq("game_id", currentGameId)
+        .order("created_at", { ascending: true });
 
-$("createGameButton").addEventListener("click", createGame);
-$("joinGameButton").addEventListener("click", joinGame);
+      if (error) {
+        showMessage(
+          "Errore nel caricamento dei giocatori: " + error.message
+        );
+        return;
+      }
 
-$("copyCodeButton").addEventListener("click", async () => {
-  await navigator.clipboard.writeText($("gameCode").textContent);
-  showMessage("Codice copiato!");
-});
+      const list = $("playersList");
+      list.innerHTML = "";
 
+      data.forEach(player => {
+        const item = document.createElement("div");
+        item.className = "player-item";
 
+        const nickname = document.createElement("strong");
+        nickname.textContent = player.nickname;
+
+        const balance = document.createElement("span");
+        balance.textContent =
+          Number(player.balance).toFixed(2) + " €";
+
+        const status = document.createElement("small");
+        status.textContent =
+          player.status === "bankrupt" ? "Bancarotta" : "Attivo";
+
+        item.appendChild(nickname);
+        item.appendChild(balance);
+        item.appendChild(status);
+
+        list.appendChild(item);
+      });
+
+      $("playersSection").classList.remove("hidden");
+    }
+
+    // PULSANTI PARTITE
+    $("createGameButton").addEventListener("click", createGame);
+    $("joinGameButton").addEventListener("click", joinGame);
+
+    $("copyCodeButton").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(
+          $("gameCode").textContent
+        );
+        showMessage("Codice copiato!");
+      } catch (error) {
+        showMessage("Non è stato possibile copiare il codice.");
+      }
+    });
+
+    // ACCESSO
     function setLoggedIn(nickname) {
       $("auth").classList.add("hidden");
       $("account").classList.remove("hidden");
@@ -281,22 +392,36 @@ $("copyCodeButton").addEventListener("click", async () => {
       $("loginForm").classList.remove("hidden");
       $("registerForm").classList.add("hidden");
       $("formTitle").textContent = "Accedi al tuo conto";
-      $("switchButton").textContent = "Non hai un account? Registrati";
+      $("switchButton").textContent =
+        "Non hai un account? Registrati";
+
+      $("gameInfo").classList.add("hidden");
+      $("playersSection").classList.add("hidden");
+      $("playersList").innerHTML = "";
+
+      currentGameId = null;
       registering = false;
     }
 
+    // CAMBIA REGISTRAZIONE / ACCESSO
     $("switchButton").addEventListener("click", () => {
       registering = !registering;
+
       $("loginForm").classList.toggle("hidden", registering);
       $("registerForm").classList.toggle("hidden", !registering);
+
       $("formTitle").textContent = registering
-        ? "Crea il tuo account" : "Accedi al tuo conto";
+        ? "Crea il tuo account"
+        : "Accedi al tuo conto";
+
       $("switchButton").textContent = registering
         ? "Hai già un account? Accedi"
         : "Non hai un account? Registrati";
+
       $("message").classList.add("hidden");
     });
 
+    // REGISTRAZIONE
     $("registerForm").addEventListener("submit", async event => {
       event.preventDefault();
 
@@ -327,11 +452,13 @@ $("copyCodeButton").addEventListener("click", async () => {
         showMessage("Account creato correttamente!");
       } else {
         showMessage(
-          "Account creato! Controlla la tua email e conferma la registrazione prima di accedere."
+          "Account creato! Controlla la tua email e conferma " +
+          "la registrazione prima di accedere."
         );
       }
     });
 
+    // LOGIN
     $("loginForm").addEventListener("submit", async event => {
       event.preventDefault();
 
@@ -357,17 +484,22 @@ $("copyCodeButton").addEventListener("click", async () => {
       setLoggedIn(profile?.nickname || email);
     });
 
+    // LOGOUT
     $("logoutButton").addEventListener("click", async () => {
       const { error } = await client.auth.signOut();
+
       if (error) {
         showMessage("Errore durante l'uscita: " + error.message);
         return;
       }
+
       setLoggedOut();
     });
 
+    // CONTROLLO SESSIONE
     async function checkSession() {
       const { data } = await client.auth.getSession();
+
       if (data.session) {
         const { data: profile } = await client
           .from("profiles")
@@ -375,7 +507,9 @@ $("copyCodeButton").addEventListener("click", async () => {
           .eq("id", data.session.user.id)
           .maybeSingle();
 
-        setLoggedIn(profile?.nickname || data.session.user.email);
+        setLoggedIn(
+          profile?.nickname || data.session.user.email
+        );
       }
     }
 

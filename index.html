@@ -196,6 +196,8 @@ async function createGame() {
   $("gameCode").textContent = game.invite_code;
   $("gameInfo").classList.remove("hidden");
 
+  await loadPlayers();
+  
   showMessage("Partita creata correttamente!");
 }
 
@@ -252,6 +254,8 @@ async function loadPlayers() {
   $("gameCode").textContent = data[0].invite_code;
   $("gameInfo").classList.remove("hidden");
 
+  await loadPlayers();
+  
   showMessage("Ti sei unito alla partita!");
 }
 

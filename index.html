@@ -124,8 +124,30 @@
     <section id="account" class="card hidden">
       <div class="gold">CONTO PERSONALE</div>
       <h2 id="welcome">Benvenuto!</h2>
-      <p>Il tuo account Sara Bank è attivo.</p>
-      <button id="logoutButton" class="secondary">ESCI</button>
+      
+<p>Il tuo account Sara Bank è attivo.</p>
+
+<div class="card">
+  <div class="gold">LE TUE PARTITE</div>
+  <h2>Crea una partita</h2>
+  <p>Apri una nuova partita e invita i tuoi amici.</p>
+  <button id="createGameButton">CREA PARTITA</button>
+
+  <h2>Unisciti a una partita</h2>
+  <p>Inserisci il codice ricevuto da un altro giocatore.</p>
+  <input id="inviteCode" placeholder="Codice d'invito">
+  <button id="joinGameButton">UNISCITI</button>
+
+  <div id="gameInfo" class="hidden">
+    <h2>La tua partita</h2>
+    <p>Codice d'invito:</p>
+    <h2 id="gameCode" class="gold"></h2>
+    <button id="copyCodeButton" class="secondary">COPIA CODICE</button>
+  </div>
+</div>
+
+<button id="logoutButton" class="secondary">ESCI</button>
+
     </section>
 
     <div id="message" class="hidden" role="status"></div>

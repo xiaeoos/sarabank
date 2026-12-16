@@ -170,6 +170,64 @@
       $("message").textContent = text;
       $("message").classList.remove("hidden");
     }
+    
+let currentGameId = null;
+
+async function createGame() {
+  const button = $("createGameButton");
+  button.disabled = true;
+
+  const { data, error } = await client.rpc("create_game");
+
+  button.disabled = false;
+
+  if (error) {
+    showMessage("Errore: " + error.message);
+    return;
+  }
+
+  const game = data[0];
+  currentGameId = game.game_id;
+
+  $("gameCode").textContent = game.invite_code;
+  $("gameInfo").classList.remove("hidden");
+
+  showMessage("Partita creata correttamente!");
+}
+
+async function joinGame() {
+  const code = $("inviteCode").value.trim().toUpperCase();
+
+  if (!code) {
+    showMessage("Inserisci un codice d'invito.");
+    return;
+  }
+
+  const { data, error } = await client.rpc("join_game", {
+    p_invite_code: code
+  });
+
+  if (error) {
+    showMessage("Impossibile unirsi: " + error.message);
+    return;
+  }
+
+  currentGameId = data[0].game_id;
+
+  $("gameCode").textContent = data[0].invite_code;
+  $("gameInfo").classList.remove("hidden");
+
+  showMessage("Ti sei unito alla partita!");
+}
+
+$("createGameButton").addEventListener("click", createGame);
+$("joinGameButton").addEventListener("click", joinGame);
+
+$("copyCodeButton").addEventListener("click", async () => {
+  await navigator.clipboard.writeText($("gameCode").textContent);
+  showMessage("Codice copiato!");
+});
+
 
     function setLoggedIn(nickname) {
       $("auth").classList.add("hidden");

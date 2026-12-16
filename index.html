@@ -206,7 +206,38 @@ async function joinGame() {
     showMessage("Inserisci un codice d'invito.");
     return;
   }
+async function loadPlayers() {
+  if (!currentGameId) return;
 
+  const { data, error } = await client
+    .from("game_members")
+    .select("id, nickname, balance, status")
+    .eq("game_id", currentGameId)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    showMessage("Errore nel caricamento dei giocatori: " + error.message);
+    return;
+  }
+
+  const list = $("playersList");
+  list.innerHTML = "";
+
+  data.forEach(player => {
+    const item = document.createElement("div");
+    item.className = "player-item";
+
+    item.innerHTML = `
+      <strong>${player.nickname}</strong>
+      <span>${Number(player.balance).toFixed(2)} €</span>
+      <small>${player.status === "bankrupt" ? "Bancarotta" : "Attivo"}</small>
+    `;
+
+    list.appendChild(item);
+  });
+
+  $("playersSection").classList.remove("hidden");
+}
   const { data, error } = await client.rpc("join_game", {
     p_invite_code: code
   });

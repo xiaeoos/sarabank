@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101b30">
+  <title>Sara Bank</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #101b30;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      padding: 30px 20px;
+    }
+    .container {
+      max-width: 430px;
+      margin: 30px auto;
+    }
+    .logo {
+      text-align: center;
+      color: #d8b66a;
+      font-family: Georgia, serif;
+      font-size: 38px;
+      letter-spacing: 3px;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #aab4c6;
+      font-size: 11px;
+      letter-spacing: 3px;
+      margin-bottom: 45px;
+    }
+    .card {
+      background: linear-gradient(140deg,#1d2c46,#101b30);
+      border: 1px solid #b99b58;
+      border-radius: 20px;
+      padding: 26px;
+      margin-bottom: 25px;
+    }
+    .card-label {
+      color: #d8b66a;
+      font-size: 11px;
+      letter-spacing: 2px;
+    }
+    .card h2 {
+      font-family: Georgia, serif;
+      font-size: 27px;
+      font-weight: normal;
+      margin: 15px 0;
+    }
+    .description {
+      color: #aab4c6;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    input {
+      width: 100%;
+      padding: 15px;
+      border: 1px solid #45516a;
+      background: #18253b;
+      border-radius: 10px;
+      color: white;
+      margin: 8px 0;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: #d8b66a;
+      color: #101b30;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .footer {
+      text-align: center;
+      color: #78869d;
+      font-size: 11px;
+      margin-top: 35px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="logo">SARA BANK</div>
+    <div class="subtitle">YOUR PERSONAL GAME BANK</div>
+
+    <section class="card">
+      <div class="card-label">PRIVATE BANKING</div>
+      <h2>Benvenuto in Sara Bank.</h2>
+      <p class="description">
+        La tua banca personale per il nostro Monopoli.
+        Gestisci il tuo conto, effettua pagamenti e ricevi
+        i messaggi di Sara.
+      </p>
+    </section>
+
+    <section>
+      <h2 style="font-family:Georgia,serif;font-weight:normal">
+        Accedi al tuo conto
+      </h2>
+      <input type="text" placeholder="Nickname">
+      <input type="password" placeholder="Password">
+      <button onclick="alert('La registrazione online sarà attivata nel prossimo aggiornamento!')">
+        ACCEDI
+      </button>
+      <p class="description" style="text-align:center">
+        Nuovo giocatore? La registrazione arriverà presto.
+      </p>
+    </section>
+
+    <div class="footer">SARA BANK · SOLO PER USO NEL GIOCO</div>
+  </main>
+</body>
+</html>

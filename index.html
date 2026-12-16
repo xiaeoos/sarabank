@@ -3,7 +3,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101b30">
   <title>Sara Bank</title>
   <style>
@@ -11,61 +11,44 @@
     body {
       margin: 0;
       min-height: 100vh;
+      padding: 28px 20px;
       background: #101b30;
-      color: #fff;
+      color: white;
       font-family: Arial, sans-serif;
-      padding: 30px 20px;
     }
-    .container {
-      max-width: 430px;
-      margin: 30px auto;
-    }
+    .container { max-width: 430px; margin: 25px auto; }
     .logo {
       text-align: center;
       color: #d8b66a;
-      font-family: Georgia, serif;
-      font-size: 38px;
+      font: 38px Georgia, serif;
       letter-spacing: 3px;
-      margin-bottom: 8px;
     }
     .subtitle {
       text-align: center;
       color: #aab4c6;
       font-size: 11px;
       letter-spacing: 3px;
-      margin-bottom: 45px;
+      margin: 10px 0 38px;
     }
     .card {
       background: linear-gradient(140deg,#1d2c46,#101b30);
       border: 1px solid #b99b58;
       border-radius: 20px;
-      padding: 26px;
+      padding: 25px;
       margin-bottom: 25px;
     }
-    .card-label {
-      color: #d8b66a;
-      font-size: 11px;
-      letter-spacing: 2px;
-    }
-    .card h2 {
-      font-family: Georgia, serif;
-      font-size: 27px;
-      font-weight: normal;
-      margin: 15px 0;
-    }
-    .description {
-      color: #aab4c6;
-      line-height: 1.6;
-      font-size: 14px;
-    }
+    .gold { color: #d8b66a; }
+    h2 { font: normal 25px Georgia,serif; }
+    p { color: #aab4c6; line-height: 1.6; font-size: 14px; }
     input {
+      display: block;
       width: 100%;
       padding: 15px;
+      margin: 11px 0;
       border: 1px solid #45516a;
       background: #18253b;
       border-radius: 10px;
       color: white;
-      margin: 8px 0;
       font-size: 15px;
     }
     button {
@@ -77,7 +60,23 @@
       background: #d8b66a;
       color: #101b30;
       font-weight: bold;
-      font-size: 15px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      color: #d8b66a;
+      border: 1px solid #b99b58;
+    }
+    .hidden { display: none; }
+    #message {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 9px;
+      background: #1d2c46;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
     }
     .footer {
       text-align: center;
@@ -93,30 +92,175 @@
     <div class="subtitle">YOUR PERSONAL GAME BANK</div>
 
     <section class="card">
-      <div class="card-label">PRIVATE BANKING</div>
-      <h2>Benvenuto in Sara Bank.</h2>
-      <p class="description">
-        La tua banca personale per il nostro Monopoli.
-        Gestisci il tuo conto, effettua pagamenti e ricevi
-        i messaggi di Sara.
-      </p>
+      <div class="gold">PRIVATE BANKING</div>
+      <h2>La tua banca personale.</h2>
+      <p>Gestisci il tuo conto, gioca con i tuoi amici
+      e ricevi i messaggi di Sara.</p>
     </section>
 
-    <section>
-      <h2 style="font-family:Georgia,serif;font-weight:normal">
-        Accedi al tuo conto
-      </h2>
-      <input type="text" placeholder="Nickname">
-      <input type="password" placeholder="Password">
-      <button onclick="alert('La registrazione online sarà attivata nel prossimo aggiornamento!')">
-        ACCEDI
+    <section id="auth">
+      <h2 id="formTitle">Accedi al tuo conto</h2>
+
+      <form id="registerForm" class="hidden">
+        <input id="nickname" placeholder="Nickname" required maxlength="24">
+        <input id="registerEmail" type="email" placeholder="Email" required>
+        <input id="registerPassword" type="password"
+          placeholder="Password (almeno 8 caratteri)"
+          minlength="8" required>
+        <button type="submit">CREA ACCOUNT</button>
+      </form>
+
+      <form id="loginForm">
+        <input id="loginEmail" type="email" placeholder="Email" required>
+        <input id="loginPassword" type="password" placeholder="Password" required>
+        <button type="submit">ACCEDI</button>
+      </form>
+
+      <button id="switchButton" class="secondary" type="button">
+        Non hai un account? Registrati
       </button>
-      <p class="description" style="text-align:center">
-        Nuovo giocatore? La registrazione arriverà presto.
-      </p>
     </section>
 
+    <section id="account" class="card hidden">
+      <div class="gold">CONTO PERSONALE</div>
+      <h2 id="welcome">Benvenuto!</h2>
+      <p>Il tuo account Sara Bank è attivo.</p>
+      <button id="logoutButton" class="secondary">ESCI</button>
+    </section>
+
+    <div id="message" class="hidden" role="status"></div>
     <div class="footer">SARA BANK · SOLO PER USO NEL GIOCO</div>
   </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+
+  <script>
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    const $ = id => document.getElementById(id);
+    let registering = false;
+
+    function showMessage(text) {
+      $("message").textContent = text;
+      $("message").classList.remove("hidden");
+    }
+
+    function setLoggedIn(nickname) {
+      $("auth").classList.add("hidden");
+      $("account").classList.remove("hidden");
+      $("welcome").textContent = "Benvenuto, " + nickname;
+      $("message").classList.add("hidden");
+    }
+
+    function setLoggedOut() {
+      $("auth").classList.remove("hidden");
+      $("account").classList.add("hidden");
+      $("loginForm").classList.remove("hidden");
+      $("registerForm").classList.add("hidden");
+      $("formTitle").textContent = "Accedi al tuo conto";
+      $("switchButton").textContent = "Non hai un account? Registrati";
+      registering = false;
+    }
+
+    $("switchButton").addEventListener("click", () => {
+      registering = !registering;
+      $("loginForm").classList.toggle("hidden", registering);
+      $("registerForm").classList.toggle("hidden", !registering);
+      $("formTitle").textContent = registering
+        ? "Crea il tuo account" : "Accedi al tuo conto";
+      $("switchButton").textContent = registering
+        ? "Hai già un account? Accedi"
+        : "Non hai un account? Registrati";
+      $("message").classList.add("hidden");
+    });
+
+    $("registerForm").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const nickname = $("nickname").value.trim();
+      const email = $("registerEmail").value.trim();
+      const password = $("registerPassword").value;
+
+      if (!nickname) {
+        showMessage("Inserisci un nickname.");
+        return;
+      }
+
+      const { data, error } = await client.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { nickname }
+        }
+      });
+
+      if (error) {
+        showMessage("Registrazione non riuscita: " + error.message);
+        return;
+      }
+
+      if (data.session) {
+        setLoggedIn(nickname);
+        showMessage("Account creato correttamente!");
+      } else {
+        showMessage(
+          "Account creato! Controlla la tua email e conferma la registrazione prima di accedere."
+        );
+      }
+    });
+
+    $("loginForm").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const email = $("loginEmail").value.trim();
+      const password = $("loginPassword").value;
+
+      const { data, error } = await client.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        showMessage("Accesso non riuscito: " + error.message);
+        return;
+      }
+
+      const { data: profile } = await client
+        .from("profiles")
+        .select("nickname")
+        .eq("id", data.user.id)
+        .maybeSingle();
+
+      setLoggedIn(profile?.nickname || email);
+    });
+
+    $("logoutButton").addEventListener("click", async () => {
+      const { error } = await client.auth.signOut();
+      if (error) {
+        showMessage("Errore durante l'uscita: " + error.message);
+        return;
+      }
+      setLoggedOut();
+    });
+
+    async function checkSession() {
+      const { data } = await client.auth.getSession();
+      if (data.session) {
+        const { data: profile } = await client
+          .from("profiles")
+          .select("nickname")
+          .eq("id", data.session.user.id)
+          .maybeSingle();
+
+        setLoggedIn(profile?.nickname || data.session.user.email);
+      }
+    }
+
+    checkSession();
+  </script>
 </body>
 </html>

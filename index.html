@@ -129,6 +129,21 @@
       color: #aab4c6;
     }
 
+    .live-status {
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: #aab4c6;
+      margin-bottom: 15px;
+    }
+
+    .live-status.online {
+      color: #8bc9a3;
+    }
+
+    .live-status.offline {
+      color: #e4b578;
+    }
+
     .footer {
       text-align: center;
       color: #78869d;
@@ -215,6 +230,11 @@
 
         <div id="playersSection" class="hidden">
           <h2>GIOCATORI</h2>
+
+          <div id="liveStatus" class="live-status">
+            CONNESSIONE IN CORSO
+          </div>
+
           <div id="playersList"></div>
 
           <button id="refreshPlayersButton" class="secondary">
@@ -248,16 +268,136 @@
 
     let registering = false;
     let currentGameId = null;
+    let playersChannel = null;
+    let loadVersion = 0;
+    let channelVersion = 0;
 
     function showMessage(text) {
       $("message").textContent = text;
       $("message").classList.remove("hidden");
     }
 
+    function setLiveStatus(text, state = "") {
+      const element = $("liveStatus");
+      element.textContent = text;
+      element.className = "live-status " + state;
+    }
+
+    // INTERROMPI REALTIME
+    async function stopRealtime() {
+      const oldChannel = playersChannel;
+      playersChannel = null;
+
+      if (oldChannel) {
+        await client.removeChannel(oldChannel);
+      }
+    }
+
+    // ATTIVA REALTIME
+    async function startRealtime() {
+      const gameId = currentGameId;
+
+      await stopRealtime();
+
+      if (!gameId || currentGameId !== gameId) return;
+
+      setLiveStatus("CONNESSIONE IN CORSO");
+
+      const channel = client.channel(
+        "players-" + gameId + "-" + (++channelVersion)
+      );
+
+      playersChannel = channel;
+
+      function refresh() {
+        if (
+          currentGameId === gameId &&
+          playersChannel === channel
+        ) {
+          loadPlayers(true);
+        }
+      }
+
+      channel
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "game_members",
+            filter: "game_id=eq." + gameId
+          },
+          refresh
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "game_members",
+            filter: "game_id=eq." + gameId
+          },
+          refresh
+        )
+        .subscribe(status => {
+          if (
+            currentGameId !== gameId ||
+            playersChannel !== channel
+          ) return;
+
+          if (status === "SUBSCRIBED") {
+            setLiveStatus(
+              "AGGIORNAMENTO IN TEMPO REALE ATTIVO",
+              "online"
+            );
+
+            loadPlayers(true);
+
+          } else if (
+            status === "CHANNEL_ERROR" ||
+            status === "TIMED_OUT" ||
+            status === "CLOSED"
+          ) {
+            setLiveStatus(
+              "REALTIME NON CONNESSO",
+              "offline"
+            );
+          }
+        });
+    }
+
+    // SELEZIONA PARTITA
+    async function openGame(game) {
+      if (!game?.game_id) {
+        throw new Error("ID della partita non ricevuto.");
+      }
+
+      currentGameId = game.game_id;
+      loadVersion++;
+
+      $("gameCode").textContent = game.invite_code;
+      $("gameInfo").classList.remove("hidden");
+      $("playersSection").classList.remove("hidden");
+      $("playersList").textContent = "";
+
+      setLiveStatus("CONNESSIONE IN CORSO");
+
+      const loaded = await loadPlayers();
+
+      await startRealtime();
+
+      return loaded;
+    }
+
+    function setGameButtonsDisabled(disabled) {
+      $("createGameButton").disabled = disabled;
+      $("joinGameButton").disabled = disabled;
+      $("logoutButton").disabled = disabled;
+    }
+
     // CREA UNA PARTITA
     async function createGame() {
-      const button = $("createGameButton");
-      button.disabled = true;
+      setGameButtonsDisabled(true);
 
       try {
         const { data, error } = await client.rpc("create_game");
@@ -268,18 +408,7 @@
         }
 
         const game = Array.isArray(data) ? data[0] : data;
-
-        if (!game?.game_id) {
-          showMessage("ID della partita non ricevuto.");
-          return;
-        }
-
-        currentGameId = game.game_id;
-
-        $("gameCode").textContent = game.invite_code;
-        $("gameInfo").classList.remove("hidden");
-
-        const loaded = await loadPlayers();
+        const loaded = await openGame(game);
 
         if (loaded) {
           showMessage("Partita creata correttamente!");
@@ -288,13 +417,12 @@
       } catch (error) {
         showMessage("Errore: " + error.message);
       } finally {
-        button.disabled = false;
+        setGameButtonsDisabled(false);
       }
     }
 
     // UNISCITI A UNA PARTITA
     async function joinGame() {
-      const button = $("joinGameButton");
       const code = $("inviteCode").value.trim().toUpperCase();
 
       if (!code) {
@@ -302,7 +430,7 @@
         return;
       }
 
-      button.disabled = true;
+      setGameButtonsDisabled(true);
 
       try {
         const { data, error } = await client.rpc("join_game", {
@@ -315,18 +443,7 @@
         }
 
         const game = Array.isArray(data) ? data[0] : data;
-
-        if (!game?.game_id) {
-          showMessage("ID della partita non ricevuto.");
-          return;
-        }
-
-        currentGameId = game.game_id;
-
-        $("gameCode").textContent = game.invite_code;
-        $("gameInfo").classList.remove("hidden");
-
-        const loaded = await loadPlayers();
+        const loaded = await openGame(game);
 
         if (loaded) {
           showMessage("Ti sei unito alla partita!");
@@ -335,25 +452,26 @@
       } catch (error) {
         showMessage("Errore: " + error.message);
       } finally {
-        button.disabled = false;
+        setGameButtonsDisabled(false);
       }
     }
 
     // CARICA I GIOCATORI
-    async function loadPlayers() {
+    async function loadPlayers(silent = false) {
+      const gameId = currentGameId;
       const list = $("playersList");
       const button = $("refreshPlayersButton");
-      const gameId = currentGameId;
+
+      if (!gameId) return false;
+
+      const version = ++loadVersion;
 
       $("playersSection").classList.remove("hidden");
 
-      if (!gameId) {
-        list.textContent = "Nessuna partita selezionata.";
-        showMessage("ID della partita mancante.");
-        return false;
+      if (!silent) {
+        list.textContent = "Caricamento giocatori...";
       }
 
-      list.textContent = "Caricamento giocatori...";
       button.disabled = true;
 
       try {
@@ -363,9 +481,10 @@
           .eq("game_id", gameId)
           .order("created_at", { ascending: true });
 
-        if (currentGameId !== gameId) {
-          return false;
-        }
+        if (
+          currentGameId !== gameId ||
+          version !== loadVersion
+        ) return false;
 
         if (error) {
           list.textContent =
@@ -383,9 +502,6 @@
 
         if (!data || data.length === 0) {
           list.textContent = "Nessun giocatore trovato.";
-          showMessage(
-            "Partita selezionata, ma nessun giocatore visibile."
-          );
           return false;
         }
 
@@ -400,7 +516,8 @@
           balance.textContent = Number(player.balance)
             .toLocaleString("it-IT", {
               style: "currency",
-              currency: "EUR"
+              currency: "EUR",
+              useGrouping: true
             });
 
           const status = document.createElement("small");
@@ -419,14 +536,20 @@
         return true;
 
       } catch (error) {
-        if (currentGameId === gameId) {
+        if (
+          currentGameId === gameId &&
+          version === loadVersion
+        ) {
           list.textContent = "Errore: " + error.message;
           showMessage("Errore giocatori: " + error.message);
         }
+
         return false;
 
       } finally {
-        button.disabled = false;
+        if (version === loadVersion) {
+          button.disabled = false;
+        }
       }
     }
 
@@ -447,9 +570,21 @@
         await navigator.clipboard.writeText(
           $("gameCode").textContent
         );
+
         showMessage("Codice copiato!");
+
       } catch (error) {
         showMessage("Non è stato possibile copiare il codice.");
+      }
+    });
+
+    // AGGIORNA QUANDO SI TORNA NELLA SCHEDA
+    document.addEventListener("visibilitychange", () => {
+      if (
+        document.visibilityState === "visible" &&
+        currentGameId
+      ) {
+        loadPlayers(true);
       }
     });
 
@@ -462,10 +597,15 @@
     }
 
     function setLoggedOut() {
+      currentGameId = null;
+      loadVersion++;
+      registering = false;
+
       $("auth").classList.remove("hidden");
       $("account").classList.add("hidden");
       $("loginForm").classList.remove("hidden");
       $("registerForm").classList.add("hidden");
+
       $("formTitle").textContent = "Accedi al tuo conto";
       $("switchButton").textContent =
         "Non hai un account? Registrati";
@@ -473,10 +613,13 @@
       $("gameInfo").classList.add("hidden");
       $("playersSection").classList.add("hidden");
       $("playersList").innerHTML = "";
+      $("gameCode").textContent = "";
+      $("inviteCode").value = "";
       $("message").classList.add("hidden");
 
-      currentGameId = null;
-      registering = false;
+      $("refreshPlayersButton").disabled = false;
+
+      setLiveStatus("CONNESSIONE IN CORSO");
     }
 
     // CAMBIA REGISTRAZIONE / ACCESSO
@@ -562,14 +705,22 @@
 
     // LOGOUT
     $("logoutButton").addEventListener("click", async () => {
-      const { error } = await client.auth.signOut();
+      setGameButtonsDisabled(true);
 
-      if (error) {
-        showMessage("Errore durante l'uscita: " + error.message);
-        return;
+      try {
+        const { error } = await client.auth.signOut();
+
+        if (error) {
+          showMessage("Errore durante l'uscita: " + error.message);
+          return;
+        }
+
+        setLoggedOut();
+        await stopRealtime();
+
+      } finally {
+        setGameButtonsDisabled(false);
       }
-
-      setLoggedOut();
     });
 
     // CONTROLLO SESSIONE

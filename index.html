@@ -216,6 +216,10 @@
         <div id="playersSection" class="hidden">
           <h2>GIOCATORI</h2>
           <div id="playersList"></div>
+
+          <button id="refreshPlayersButton" class="secondary">
+            AGGIORNA GIOCATORI
+          </button>
         </div>
       </div>
 
@@ -263,15 +267,23 @@
           return;
         }
 
-        const game = data[0];
+        const game = Array.isArray(data) ? data[0] : data;
+
+        if (!game?.game_id) {
+          showMessage("ID della partita non ricevuto.");
+          return;
+        }
+
         currentGameId = game.game_id;
 
         $("gameCode").textContent = game.invite_code;
         $("gameInfo").classList.remove("hidden");
 
-        await loadPlayers();
+        const loaded = await loadPlayers();
 
-        showMessage("Partita creata correttamente!");
+        if (loaded) {
+          showMessage("Partita creata correttamente!");
+        }
 
       } catch (error) {
         showMessage("Errore: " + error.message);
@@ -302,14 +314,23 @@
           return;
         }
 
-        currentGameId = data[0].game_id;
+        const game = Array.isArray(data) ? data[0] : data;
 
-        $("gameCode").textContent = data[0].invite_code;
+        if (!game?.game_id) {
+          showMessage("ID della partita non ricevuto.");
+          return;
+        }
+
+        currentGameId = game.game_id;
+
+        $("gameCode").textContent = game.invite_code;
         $("gameInfo").classList.remove("hidden");
 
-        await loadPlayers();
+        const loaded = await loadPlayers();
 
-        showMessage("Ti sei unito alla partita!");
+        if (loaded) {
+          showMessage("Ti sei unito alla partita!");
+        }
 
       } catch (error) {
         showMessage("Errore: " + error.message);
@@ -320,52 +341,106 @@
 
     // CARICA I GIOCATORI
     async function loadPlayers() {
-      if (!currentGameId) return;
-
-      const { data, error } = await client
-        .from("game_members")
-        .select("id, nickname, balance, status, created_at")
-        .eq("game_id", currentGameId)
-        .order("created_at", { ascending: true });
-
-      if (error) {
-        showMessage(
-          "Errore nel caricamento dei giocatori: " + error.message
-        );
-        return;
-      }
-
       const list = $("playersList");
-      list.innerHTML = "";
-
-      data.forEach(player => {
-        const item = document.createElement("div");
-        item.className = "player-item";
-
-        const nickname = document.createElement("strong");
-        nickname.textContent = player.nickname;
-
-        const balance = document.createElement("span");
-        balance.textContent =
-          Number(player.balance).toFixed(2) + " €";
-
-        const status = document.createElement("small");
-        status.textContent =
-          player.status === "bankrupt" ? "Bancarotta" : "Attivo";
-
-        item.appendChild(nickname);
-        item.appendChild(balance);
-        item.appendChild(status);
-
-        list.appendChild(item);
-      });
+      const button = $("refreshPlayersButton");
+      const gameId = currentGameId;
 
       $("playersSection").classList.remove("hidden");
+
+      if (!gameId) {
+        list.textContent = "Nessuna partita selezionata.";
+        showMessage("ID della partita mancante.");
+        return false;
+      }
+
+      list.textContent = "Caricamento giocatori...";
+      button.disabled = true;
+
+      try {
+        const { data, error } = await client
+          .from("game_members")
+          .select("id, nickname, balance, status, created_at")
+          .eq("game_id", gameId)
+          .order("created_at", { ascending: true });
+
+        if (currentGameId !== gameId) {
+          return false;
+        }
+
+        if (error) {
+          list.textContent =
+            "Errore nel caricamento: " + error.message;
+
+          showMessage(
+            "Errore giocatori: " + error.message +
+            (error.code ? " (" + error.code + ")" : "")
+          );
+
+          return false;
+        }
+
+        list.innerHTML = "";
+
+        if (!data || data.length === 0) {
+          list.textContent = "Nessun giocatore trovato.";
+          showMessage(
+            "Partita selezionata, ma nessun giocatore visibile."
+          );
+          return false;
+        }
+
+        data.forEach(player => {
+          const item = document.createElement("div");
+          item.className = "player-item";
+
+          const nickname = document.createElement("strong");
+          nickname.textContent = player.nickname;
+
+          const balance = document.createElement("span");
+          balance.textContent = Number(player.balance)
+            .toLocaleString("it-IT", {
+              style: "currency",
+              currency: "EUR"
+            });
+
+          const status = document.createElement("small");
+          status.textContent =
+            player.status === "bankrupt"
+              ? "Bancarotta"
+              : "Attivo";
+
+          item.appendChild(nickname);
+          item.appendChild(balance);
+          item.appendChild(status);
+
+          list.appendChild(item);
+        });
+
+        return true;
+
+      } catch (error) {
+        if (currentGameId === gameId) {
+          list.textContent = "Errore: " + error.message;
+          showMessage("Errore giocatori: " + error.message);
+        }
+        return false;
+
+      } finally {
+        button.disabled = false;
+      }
     }
 
     // PULSANTI PARTITE
     $("createGameButton").addEventListener("click", createGame);
     $("joinGameButton").addEventListener("click", joinGame);
+
+    $("refreshPlayersButton").addEventListener("click", async () => {
+      const loaded = await loadPlayers();
+
+      if (loaded) {
+        showMessage("Lista giocatori aggiornata!");
+      }
+    });
 
     $("copyCodeButton").addEventListener("click", async () => {
       try {
@@ -398,6 +473,7 @@
       $("gameInfo").classList.add("hidden");
       $("playersSection").classList.add("hidden");
       $("playersList").innerHTML = "";
+      $("message").classList.add("hidden");
 
       currentGameId = null;
       registering = false;

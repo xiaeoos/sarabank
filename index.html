@@ -319,6 +319,90 @@
     .live-status.online { color: #8bc9a3; }
     .live-status.offline { color: #e4b578; }
 
+    /* CRONOLOGIA */
+
+    .transaction-item {
+      display: grid;
+      grid-template-columns: 35px minmax(0,1fr);
+      gap: 12px;
+      padding: 18px 0;
+      border-bottom: 1px solid #45516a;
+    }
+
+    .transaction-item:last-child {
+      border-bottom: 0;
+    }
+
+    .transaction-icon {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      background: #293b59;
+      color: #d8b66a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+    }
+
+    .transaction-details {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .transaction-name {
+      font-size: 14px;
+      color: white;
+      overflow-wrap: anywhere;
+    }
+
+    .transaction-description {
+      font-size: 12px;
+      color: #aab4c6;
+      overflow-wrap: anywhere;
+    }
+
+    .transaction-date {
+      font-size: 11px;
+      color: #aab4c6;
+    }
+
+    .transaction-amount {
+      color: #d8b66a;
+      font: normal 22px Georgia, serif;
+      overflow-wrap: anywhere;
+    }
+
+    .transaction-amount.incoming,
+    .transaction-icon.incoming {
+      color: #8bc9a3;
+    }
+
+    .transaction-amount.outgoing,
+    .transaction-icon.outgoing {
+      color: #ed9999;
+    }
+
+    .history-pagination {
+      display: flex;
+      gap: 10px;
+    }
+
+    .history-pagination button {
+      flex: 1;
+      font-size: 12px;
+      padding: 12px 8px;
+    }
+
+    #historyStatus, #historyPage {
+      color: #aab4c6;
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.5;
+    }
+
     .footer {
       text-align: center;
       color: #78869d;
@@ -423,6 +507,7 @@
             </div>
 
           </div>
+
         </div>
 
         <h2 class="section-title">Operazioni</h2>
@@ -441,7 +526,8 @@
             Operazioni banca
           </button>
 
-          <button class="action-button" disabled>
+          <button id="historyButton"
+            class="action-button" disabled>
             <span class="action-symbol">≡</span>
             Cronologia
           </button>
@@ -465,7 +551,7 @@
         </div>
 
         <p class="coming-soon">
-          Cronologia e carte saranno disponibili a breve.
+          Imprevisti e Probabilità saranno disponibili a breve.
         </p>
 
         <!-- MODULO OPERAZIONI -->
@@ -504,12 +590,15 @@
               </label>
 
               <select id="bankDirection">
+
                 <option value="pay">
                   Paga la banca
                 </option>
+
                 <option value="receive">
                   Ricevi dalla banca
                 </option>
+
               </select>
 
             </div>
@@ -548,6 +637,60 @@
 
           <div id="paymentMessage"
             class="hidden" role="status"></div>
+
+        </section>
+
+        <!-- CRONOLOGIA -->
+
+        <section id="historySection" class="card hidden">
+
+          <h2 class="gold">Ultimi movimenti</h2>
+
+          <label for="historyFilter">
+            Visualizza
+          </label>
+
+          <select id="historyFilter">
+
+            <option value="personal">
+              I miei movimenti
+            </option>
+
+            <option value="all">
+              Tutta la partita
+            </option>
+
+          </select>
+
+          <p id="historyStatus" role="status"></p>
+
+          <div id="historyList"></div>
+
+          <p id="historyPage"></p>
+
+          <div class="history-pagination">
+
+            <button id="previousHistoryButton"
+              class="secondary" disabled>
+              PRECEDENTE
+            </button>
+
+            <button id="nextHistoryButton"
+              class="secondary" disabled>
+              SUCCESSIVA
+            </button>
+
+          </div>
+
+          <button id="refreshHistoryButton"
+            class="secondary">
+            AGGIORNA CRONOLOGIA
+          </button>
+
+          <button id="closeHistoryButton"
+            class="secondary">
+            CHIUDI
+          </button>
 
         </section>
 
@@ -649,6 +792,14 @@
     let paymentMode = "transfer";
     let pendingPayment = null;
 
+    let historyVersion = 0;
+    let historyPageIndex = 0;
+    let historyRows = [];
+    let historyHasMore = false;
+    let historyLoading = false;
+
+    const historyPageSize = 20;
+
     function showMessage(text) {
       $("message").textContent = text;
       $("message").classList.remove("hidden");
@@ -669,7 +820,6 @@
 
     function setLiveStatus(text, state = "") {
       const element = $("liveStatus");
-
       element.textContent = text;
       element.className = "live-status " + state;
     }
@@ -691,6 +841,9 @@
       $("createGameButton").disabled = busy;
       $("joinGameButton").disabled = busy;
       $("logoutButton").disabled = busy;
+
+      $("historyButton").disabled =
+        busy || !currentGameId;
 
       updatePaymentControls();
     }
@@ -729,6 +882,7 @@
         status.className = "account-status";
 
         updatePaymentControls();
+
         return;
       }
 
@@ -756,6 +910,343 @@
 
       updatePaymentControls();
     }
+
+    // CRONOLOGIA
+
+    function isHistoryOpen() {
+      return !$("historySection")
+        .classList.contains("hidden");
+    }
+
+    function getPlayerName(memberId) {
+
+      if (!memberId) return "Sara Bank";
+
+      const player = currentPlayers.find(
+        item => item.id === memberId
+      );
+
+      return player?.nickname || "Giocatore";
+    }
+
+    function formatDate(value) {
+      return new Date(value).toLocaleString("it-IT", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function renderHistory() {
+
+      const list = $("historyList");
+      list.innerHTML = "";
+
+      const ownId = personalPlayer?.id;
+
+      historyRows.forEach(transaction => {
+
+        const incoming =
+          Boolean(ownId) &&
+          transaction.to_member_id === ownId;
+
+        const outgoing =
+          Boolean(ownId) &&
+          transaction.from_member_id === ownId;
+
+        const direction = incoming
+          ? "incoming"
+          : outgoing
+            ? "outgoing"
+            : "";
+
+        const fromName = getPlayerName(
+          transaction.from_member_id
+        );
+
+        const toName = getPlayerName(
+          transaction.to_member_id
+        );
+
+        const item = document.createElement("div");
+        item.className = "transaction-item";
+
+        const icon = document.createElement("div");
+        icon.className =
+          "transaction-icon " + direction;
+
+        icon.textContent = incoming
+          ? "↙︎"
+          : outgoing
+            ? "↗︎"
+            : "↔︎";
+
+        const details = document.createElement("div");
+        details.className = "transaction-details";
+
+        const name = document.createElement("strong");
+        name.className = "transaction-name";
+
+        if (incoming) {
+
+          name.textContent = "Ricevuto da " + fromName;
+
+        } else if (outgoing) {
+
+          name.textContent = "Pagamento a " + toName;
+
+        } else {
+
+          name.textContent = fromName + " → " + toName;
+        }
+
+        const amount = document.createElement("div");
+
+        amount.className =
+          "transaction-amount " + direction;
+
+        const sign = incoming
+          ? "+ "
+          : outgoing
+            ? "− "
+            : "";
+
+        amount.textContent =
+          sign + formatMoney(transaction.amount);
+
+        const description = document.createElement("div");
+
+        description.className =
+          "transaction-description";
+
+        description.textContent =
+          transaction.description || "Nessuna causale";
+
+        const date = document.createElement("div");
+
+        date.className = "transaction-date";
+
+        date.textContent =
+          formatDate(transaction.created_at);
+
+        details.appendChild(name);
+        details.appendChild(amount);
+        details.appendChild(description);
+        details.appendChild(date);
+
+        item.appendChild(icon);
+        item.appendChild(details);
+
+        list.appendChild(item);
+      });
+    }
+
+    function updateHistoryControls() {
+
+      $("previousHistoryButton").disabled =
+        historyLoading || historyPageIndex === 0;
+
+      $("nextHistoryButton").disabled =
+        historyLoading || !historyHasMore;
+
+      $("refreshHistoryButton").disabled =
+        historyLoading;
+
+      $("historyPage").textContent =
+        "Pagina " + (historyPageIndex + 1);
+    }
+
+    function resetHistory() {
+
+      historyVersion++;
+      historyPageIndex = 0;
+      historyRows = [];
+      historyHasMore = false;
+      historyLoading = false;
+
+      $("historyFilter").value = "personal";
+
+      $("historyList").innerHTML = "";
+      $("historyStatus").textContent = "";
+      $("historySection").classList.add("hidden");
+
+      updateHistoryControls();
+    }
+
+    async function loadHistory(silent = false) {
+
+      if (
+        !currentGameId ||
+        !currentUserId ||
+        !isHistoryOpen()
+      ) return;
+
+      const gameId = currentGameId;
+      const userId = currentUserId;
+      const filter = $("historyFilter").value;
+      const page = historyPageIndex;
+      const ownId = personalPlayer?.id;
+      const version = ++historyVersion;
+
+      historyLoading = true;
+
+      if (!silent) {
+
+        historyRows = [];
+        $("historyList").innerHTML = "";
+
+        $("historyStatus").textContent =
+          "Caricamento movimenti...";
+      }
+
+      updateHistoryControls();
+
+      try {
+
+        if (filter === "personal" && !ownId) {
+
+          throw new Error(
+            "Conto personale non disponibile."
+          );
+        }
+
+        let query = client
+          .from("transactions")
+          .select(
+            "id, from_member_id, to_member_id, amount, " +
+            "description, transaction_type, created_at"
+          )
+          .eq("game_id", gameId)
+          .order("created_at", { ascending: false })
+          .order("id", { ascending: false });
+
+        if (filter === "personal") {
+
+          query = query.or(
+            "from_member_id.eq." + ownId +
+            ",to_member_id.eq." + ownId
+          );
+        }
+
+        const start = page * historyPageSize;
+
+        const { data, error } = await query.range(
+          start,
+          start + historyPageSize
+        );
+
+        if (
+          version !== historyVersion ||
+          currentGameId !== gameId ||
+          currentUserId !== userId
+        ) return;
+
+        if (error) {
+          throw new Error(error.message);
+        }
+
+        const rows = data || [];
+
+        historyHasMore =
+          rows.length > historyPageSize;
+
+        historyRows =
+          rows.slice(0, historyPageSize);
+
+        renderHistory();
+
+        $("historyStatus").textContent =
+          historyRows.length
+            ? ""
+            : "Nessun movimento da visualizzare.";
+
+      } catch (error) {
+
+        if (version === historyVersion) {
+
+          historyRows = [];
+          historyHasMore = false;
+
+          $("historyList").innerHTML = "";
+
+          $("historyStatus").textContent =
+            "Errore cronologia: " + error.message;
+        }
+
+      } finally {
+
+        if (version === historyVersion) {
+
+          historyLoading = false;
+
+          updateHistoryControls();
+        }
+      }
+    }
+
+    $("historyButton").addEventListener(
+      "click", () => {
+
+        if (!currentGameId || gameBusy) return;
+
+        $("historySection").classList.remove("hidden");
+
+        historyPageIndex = 0;
+
+        loadHistory();
+
+        $("historySection").scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      }
+    );
+
+    $("historyFilter").addEventListener(
+      "change", () => {
+
+        historyPageIndex = 0;
+        loadHistory();
+      }
+    );
+
+    $("previousHistoryButton").addEventListener(
+      "click", () => {
+
+        if (historyLoading || historyPageIndex === 0) {
+          return;
+        }
+
+        historyPageIndex--;
+        loadHistory();
+      }
+    );
+
+    $("nextHistoryButton").addEventListener(
+      "click", () => {
+
+        if (historyLoading || !historyHasMore) return;
+
+        historyPageIndex++;
+        loadHistory();
+      }
+    );
+
+    $("refreshHistoryButton").addEventListener(
+      "click", () => loadHistory()
+    );
+
+    $("closeHistoryButton").addEventListener(
+      "click", () => {
+
+        historyVersion++;
+        historyLoading = false;
+
+        $("historySection").classList.add("hidden");
+      }
+    );
 
     // DESTINATARI DISPONIBILI
 
@@ -1321,6 +1812,10 @@
 
         await loadPlayers(true);
 
+        if (isHistoryOpen()) {
+          loadHistory(true);
+        }
+
       } catch (error) {
 
         showPaymentMessage(
@@ -1363,6 +1858,7 @@
       playersChannel = null;
 
       if (oldChannel) {
+
         await client.removeChannel(oldChannel);
       }
     }
@@ -1385,13 +1881,30 @@
 
       playersChannel = channel;
 
-      function refresh() {
+      function isCurrentChannel() {
 
-        if (
+        return (
           currentGameId === gameId &&
           playersChannel === channel
-        ) {
+        );
+      }
+
+      function refreshPlayers() {
+
+        if (isCurrentChannel()) {
+
           loadPlayers(true);
+        }
+      }
+
+      function refreshTransactions() {
+
+        if (
+          isCurrentChannel() &&
+          isHistoryOpen()
+        ) {
+
+          loadHistory(true);
         }
       }
 
@@ -1404,7 +1917,7 @@
             table: "game_members",
             filter: "game_id=eq." + gameId
           },
-          refresh
+          refreshPlayers
         )
         .on(
           "postgres_changes",
@@ -1414,14 +1927,21 @@
             table: "game_members",
             filter: "game_id=eq." + gameId
           },
-          refresh
+          refreshPlayers
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "transactions",
+            filter: "game_id=eq." + gameId
+          },
+          refreshTransactions
         )
         .subscribe(status => {
 
-          if (
-            currentGameId !== gameId ||
-            playersChannel !== channel
-          ) return;
+          if (!isCurrentChannel()) return;
 
           if (status === "SUBSCRIBED") {
 
@@ -1431,6 +1951,11 @@
             );
 
             loadPlayers(true);
+
+            if (isHistoryOpen()) {
+
+              loadHistory(true);
+            }
 
           } else if (
             status === "CHANNEL_ERROR" ||
@@ -1486,6 +2011,8 @@
 
       loadVersion++;
 
+      resetHistory();
+
       $("dashboard").classList.remove("hidden");
       $("gameInfo").classList.remove("hidden");
       $("playersSection").classList.remove("hidden");
@@ -1510,6 +2037,7 @@
       let saved = true;
 
       if (remember) {
+
         saved = await saveLastGame(game.game_id);
       }
 
@@ -1558,6 +2086,7 @@
       );
 
       if (loaded) {
+
         showMessage(
           "La tua partita è stata ripristinata!"
         );
@@ -1782,6 +2311,11 @@
           list.appendChild(item);
         });
 
+        if (isHistoryOpen() && historyRows.length) {
+
+          renderHistory();
+        }
+
         if (!ownPlayer) {
 
           showMessage(
@@ -1879,13 +2413,19 @@
 
     document.addEventListener(
       "visibilitychange",
-      () => {
+      async () => {
 
         if (
           document.visibilityState === "visible" &&
           currentGameId
         ) {
-          loadPlayers(true);
+
+          await loadPlayers(true);
+
+          if (isHistoryOpen()) {
+
+            loadHistory(true);
+          }
         }
       }
     );
@@ -1967,6 +2507,8 @@
 
       loadVersion++;
       registering = false;
+
+      resetHistory();
 
       $("auth").classList.remove("hidden");
       $("intro").classList.remove("hidden");

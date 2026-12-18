@@ -395,111 +395,143 @@
       line-height: 1.5;
     }
 
-    /* MESSAGGI DI SARA */
+    /* NUOVI MESSAGGI POP-UP */
 
     #saraDialog {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      max-width: none;
-      max-height: none;
-      margin: 0;
+      width: calc(100% - 32px);
+      max-width: 420px;
+      height: auto;
+      max-height: 90vh;
+      max-height: 90dvh;
+      margin: auto;
       padding: 0;
-      border: 0;
-      background: radial-gradient(
-        ellipse at top,
-        #293b59,
-        #101b30 55%,
-        #0a1221
-      );
+      border: 1px solid #b99b58;
+      border-radius: 24px;
+      background: #17253b;
       color: white;
+      box-shadow: 0 20px 70px rgba(0,0,0,0.6);
       overflow-y: auto;
     }
 
+    #saraDialog[open] {
+      animation: messageAppear 0.25s ease-out;
+    }
+
     #saraDialog::backdrop {
-      background: #101b30;
+      background: rgba(5,10,20,0.8);
+      backdrop-filter: blur(5px);
+    }
+
+    @keyframes messageAppear {
+      from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #saraDialog[open] {
+        animation: none;
+      }
+
+      html {
+        scroll-behavior: auto;
+      }
     }
 
     .sara-screen {
-      width: 100%;
-      max-width: 460px;
-      min-height: 100%;
-      margin: auto;
-      padding: 45px 28px;
-      padding-top: max(45px, env(safe-area-inset-top));
-      padding-bottom: max(35px, env(safe-area-inset-bottom));
-      display: flex;
-      flex-direction: column;
+      display: grid;
+      grid-template-columns: 48px minmax(0,1fr);
       align-items: center;
-      justify-content: center;
-      text-align: center;
+      gap: 12px;
+      padding: 22px;
+      text-align: left;
     }
 
     .sara-symbol {
-      width: 76px;
-      height: 76px;
-      border: 1px solid #d8b66a;
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      width: 48px;
+      height: 48px;
+      border: 1px solid #b99b58;
       border-radius: 50%;
       color: #d8b66a;
-      font: italic 52px/74px Georgia, serif;
-      margin-bottom: 25px;
-      flex-shrink: 0;
+      font: italic 32px/46px Georgia, serif;
+      background: #23344e;
+      text-align: center;
     }
 
     .sara-name {
-      font: normal 25px Georgia, serif;
-      letter-spacing: 4px;
+      grid-column: 2;
+      grid-row: 1;
+      font: bold 16px Arial, sans-serif;
       color: #d8b66a;
+      letter-spacing: 1px;
     }
 
     .sara-private {
-      color: #aab4c6;
-      font-size: 10px;
-      letter-spacing: 2px;
-      margin: 13px 0 30px;
+      grid-column: 2;
+      grid-row: 2;
+      font-size: 11px;
+      margin-top: -8px;
+      color: #8bc9a3;
     }
 
     .sara-deck {
-      font-size: 11px;
+      grid-column: 1 / -1;
+      text-align: center;
       color: #d8b66a;
-      letter-spacing: 3px;
-      margin-bottom: 20px;
-    }
-
-    .sara-line {
-      width: 100%;
-      border: 0;
-      border-top: 1px solid #b99b58;
-      margin: 20px 0;
+      font-size: 10px;
+      letter-spacing: 2px;
+      padding: 15px 0 5px;
+      border-top: 1px solid #45516a;
     }
 
     .sara-text {
-      font: normal 25px/1.5 Georgia, serif;
-      color: white;
+      grid-column: 1 / -1;
+      position: relative;
+      background: #293b59;
+      padding: 16px;
+      border-radius: 5px 17px 17px 17px;
+      font: normal 17px/1.6 Arial, sans-serif;
+      text-align: left;
       overflow-wrap: anywhere;
       white-space: pre-wrap;
     }
 
     .sara-subtitle {
-      font: italic 16px/1.7 Georgia, serif;
+      grid-column: 1 / -1;
+      background: #131e30;
+      border-left: 2px solid #b99b58;
+      border-radius: 8px;
+      padding: 13px;
       color: #b6c0d0;
-      margin: 20px 0;
+      font: italic 14px/1.6 Arial, sans-serif;
+      text-align: left;
       overflow-wrap: anywhere;
       white-space: pre-wrap;
     }
 
     .sara-amount {
-      font: normal 36px Georgia, serif;
+      grid-column: 1 / -1;
+      text-align: center;
       color: #d8b66a;
-      margin: 10px 0 20px;
+      font: normal 30px Georgia, serif;
+      margin: 8px 0;
     }
 
     #saraStatus {
+      grid-column: 1 / -1;
       color: #aab4c6;
-      font-size: 14px;
+      text-align: center;
+      font-size: 13px;
       line-height: 1.6;
-      margin: 12px 0;
       overflow-wrap: anywhere;
     }
 
@@ -511,8 +543,19 @@
       color: #ed9999;
     }
 
+    .sara-amount:empty,
+    .sara-subtitle:empty,
+    #saraStatus:empty {
+      display: none;
+    }
+
     .sara-buttons {
+      grid-column: 1 / -1;
       width: 100%;
+    }
+
+    body.dialog-open {
+      overflow: hidden;
     }
 
     .footer {
@@ -521,10 +564,6 @@
       font-size: 10px;
       letter-spacing: 1px;
       margin-top: 35px;
-    }
-
-    body.dialog-open {
-      overflow: hidden;
     }
   </style>
 </head>
@@ -667,6 +706,7 @@
           <form id="paymentForm">
 
             <div id="recipientGroup">
+
               <label for="recipient">Destinatario</label>
 
               <select id="recipient">
@@ -674,6 +714,7 @@
                   Seleziona un giocatore
                 </option>
               </select>
+
             </div>
 
             <div id="bankDirectionGroup" class="hidden">
@@ -688,6 +729,7 @@
                   Ricevi dalla banca
                 </option>
               </select>
+
             </div>
 
             <label for="paymentAmount">Importo (€)</label>
@@ -743,6 +785,7 @@
           <p id="historyPage"></p>
 
           <div class="history-pagination">
+
             <button id="previousHistoryButton"
               class="secondary" disabled>
               PRECEDENTE
@@ -752,6 +795,7 @@
               class="secondary" disabled>
               SUCCESSIVA
             </button>
+
           </div>
 
           <button id="refreshHistoryButton"
@@ -767,6 +811,7 @@
         </section>
 
         <section id="gameInfo" class="card hidden">
+
           <div class="gold">LA TUA PARTITA</div>
           <p>Codice d'invito</p>
           <div id="gameCode" class="game-code"></div>
@@ -774,6 +819,7 @@
           <button id="copyCodeButton" class="secondary">
             COPIA CODICE
           </button>
+
         </section>
 
         <section id="playersSection" class="card hidden">
@@ -826,28 +872,27 @@
 
   </main>
 
-  <!-- SCHERMATA INTERA DI SARA -->
+  <!-- NUOVO POP-UP DI SARA -->
 
-  <dialog id="saraDialog" aria-labelledby="saraDeck">
+  <dialog id="saraDialog" aria-labelledby="saraName">
 
     <div class="sara-screen">
 
       <div class="sara-symbol">S</div>
-      <div class="sara-name">SARA BANK</div>
+
+      <div id="saraName" class="sara-name">
+        Sara Bank
+      </div>
 
       <div class="sara-private">
-        MESSAGGIO PRIVATO DA SARA
+        Messaggio privato
       </div>
 
       <div id="saraDeck" class="sara-deck"></div>
 
-      <hr class="sara-line">
-
       <div id="saraText" class="sara-text"></div>
 
       <div id="saraSubtitle" class="sara-subtitle"></div>
-
-      <hr class="sara-line">
 
       <div id="saraAmount" class="sara-amount"></div>
 
@@ -874,6 +919,7 @@
         </button>
 
       </div>
+
     </div>
 
   </dialog>
@@ -975,9 +1021,7 @@
       $("createGameButton").disabled = busy;
       $("joinGameButton").disabled = busy;
       $("logoutButton").disabled = busy;
-
-      $("historyButton").disabled =
-        busy || !currentGameId;
+      $("historyButton").disabled = busy || !currentGameId;
 
       updatePaymentControls();
       updateCardControls();
@@ -1001,6 +1045,7 @@
 
         balance.textContent = "—";
         balance.className = "balance-amount";
+
         $("paymentBalance").textContent = "—";
         $("accountHolder").textContent = "—";
 
@@ -1128,7 +1173,7 @@
           retryDeck ? deckName(retryDeck) : "";
 
         $("saraText").textContent = cardBusy
-          ? "Sara sta preparando il tuo messaggio..."
+          ? "Sara sta scrivendo..."
           : "Messaggio non ancora disponibile";
 
         $("saraSubtitle").textContent = "";
@@ -1184,7 +1229,6 @@
     }
 
     function clearDrawRequest() {
-
       localStorage.removeItem(cardStorageKey());
       drawRequest = null;
     }
@@ -1346,6 +1390,10 @@
             retryDeck = request.p_deck;
 
             await performDraw();
+
+          } else {
+
+            await fetchPendingCard();
           }
 
         } else {
@@ -1372,11 +1420,7 @@
 
     async function resolveCard(action) {
 
-      if (
-        !activeCard ||
-        cardBusy ||
-        gameBusy
-      ) return;
+      if (!activeCard || cardBusy || gameBusy) return;
 
       const card = activeCard;
 
@@ -1387,7 +1431,6 @@
 
         closeSaraDialog();
         updateBusyControls();
-
         return;
       }
 
@@ -1574,7 +1617,9 @@
         item.className = "transaction-item";
 
         const icon = document.createElement("div");
-        icon.className = "transaction-icon " + direction;
+
+        icon.className =
+          "transaction-icon " + direction;
 
         icon.textContent = incoming
           ? "↙︎"
@@ -1586,7 +1631,10 @@
         const name = document.createElement("strong");
         name.className = "transaction-name";
 
-        if (t.transaction_type === "card_payment" && outgoing) {
+        if (
+          t.transaction_type === "card_payment" &&
+          outgoing
+        ) {
 
           name.textContent = "Pagamento carta di Sara";
 
@@ -1688,6 +1736,7 @@
       try {
 
         if (filter === "personal" && !ownId) {
+
           throw new Error("Conto personale non disponibile.");
         }
 
@@ -1726,8 +1775,11 @@
 
         const rows = data || [];
 
-        historyHasMore = rows.length > historyPageSize;
-        historyRows = rows.slice(0, historyPageSize);
+        historyHasMore =
+          rows.length > historyPageSize;
+
+        historyRows =
+          rows.slice(0, historyPageSize);
 
         renderHistory();
 
@@ -1758,53 +1810,67 @@
       }
     }
 
-    $("historyButton").addEventListener("click", () => {
+    $("historyButton").addEventListener(
+      "click", () => {
 
-      if (!currentGameId || gameBusy) return;
+        if (!currentGameId || gameBusy) return;
 
-      $("historySection").classList.remove("hidden");
+        $("historySection").classList.remove("hidden");
 
-      historyPageIndex = 0;
-      loadHistory();
+        historyPageIndex = 0;
+        loadHistory();
 
-      $("historySection").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-    });
+        $("historySection").scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
+      }
+    );
 
-    $("historyFilter").addEventListener("change", () => {
-      historyPageIndex = 0;
-      loadHistory();
-    });
+    $("historyFilter").addEventListener(
+      "change", () => {
 
-    $("previousHistoryButton").addEventListener("click", () => {
+        historyPageIndex = 0;
+        loadHistory();
+      }
+    );
 
-      if (historyLoading || historyPageIndex === 0) return;
+    $("previousHistoryButton").addEventListener(
+      "click", () => {
 
-      historyPageIndex--;
-      loadHistory();
-    });
+        if (
+          historyLoading ||
+          historyPageIndex === 0
+        ) return;
 
-    $("nextHistoryButton").addEventListener("click", () => {
+        historyPageIndex--;
+        loadHistory();
+      }
+    );
 
-      if (historyLoading || !historyHasMore) return;
+    $("nextHistoryButton").addEventListener(
+      "click", () => {
 
-      historyPageIndex++;
-      loadHistory();
-    });
+        if (historyLoading || !historyHasMore) return;
+
+        historyPageIndex++;
+        loadHistory();
+      }
+    );
 
     $("refreshHistoryButton").addEventListener(
       "click", () => loadHistory()
     );
 
-    $("closeHistoryButton").addEventListener("click", () => {
+    $("closeHistoryButton").addEventListener(
+      "click", () => {
 
-      historyVersion++;
-      historyLoading = false;
+        historyVersion++;
+        historyLoading = false;
 
-      $("historySection").classList.add("hidden");
-    });
+        $("historySection").classList.add("hidden");
+      }
+    );
 
     // PAGAMENTI BANCARI
 
@@ -1856,6 +1922,7 @@
       recipients.forEach(player => {
 
         const option = document.createElement("option");
+
         option.value = player.id;
         option.textContent = player.nickname;
 
@@ -1891,7 +1958,8 @@
             select.appendChild(option);
           }
 
-          select.value = pendingPayment.p_to_member_id;
+          select.value =
+            pendingPayment.p_to_member_id;
         }
 
         $("paymentAmount").value =
@@ -2104,7 +2172,9 @@
 
       if (bankMode && !description) {
 
-        showPaymentMessage("Inserisci una causale.", "error");
+        showPaymentMessage(
+          "Inserisci una causale.", "error"
+        );
 
         return false;
       }
@@ -2161,7 +2231,9 @@
       }
 
       if (description) {
-        confirmation += "\n\nCausale: " + description;
+
+        confirmation +=
+          "\n\nCausale: " + description;
       }
 
       if (
@@ -2306,7 +2378,9 @@
       }
     }
 
-    $("paymentForm").addEventListener("submit", sendPayment);
+    $("paymentForm").addEventListener(
+      "submit", sendPayment
+    );
 
     $("sendMoneyButton").addEventListener(
       "click", () => openPaymentForm("transfer")
@@ -2316,9 +2390,12 @@
       "click", () => openPaymentForm("bank")
     );
 
-    $("closePaymentButton").addEventListener("click", () => {
-      $("paymentSection").classList.add("hidden");
-    });
+    $("closePaymentButton").addEventListener(
+      "click", () => {
+
+        $("paymentSection").classList.add("hidden");
+      }
+    );
 
     // REALTIME
 
@@ -2402,7 +2479,9 @@
               .includes(status)
           ) {
 
-            setLiveStatus("REALTIME NON CONNESSO", "offline");
+            setLiveStatus(
+              "REALTIME NON CONNESSO", "offline"
+            );
           }
         });
     }
@@ -2506,7 +2585,10 @@
       }, false);
 
       if (loaded) {
-        showMessage("La tua partita è stata ripristinata!");
+
+        showMessage(
+          "La tua partita è stata ripristinata!"
+        );
       }
 
       return loaded;
@@ -2520,15 +2602,20 @@
 
       try {
 
-        const { data, error } = await client.rpc("create_game");
+        const { data, error } =
+          await client.rpc("create_game");
 
         if (error) throw error;
 
-        const game = Array.isArray(data) ? data[0] : data;
+        const game = Array.isArray(data)
+          ? data[0]
+          : data;
 
         if (await openGame(game)) {
 
-          showMessage("Partita creata e memorizzata!");
+          showMessage(
+            "Partita creata e memorizzata!"
+          );
         }
 
       } catch (error) {
@@ -2545,7 +2632,8 @@
 
       if (gameBusy || paymentBusy || cardBusy) return;
 
-      const code = $("inviteCode").value.trim().toUpperCase();
+      const code = $("inviteCode")
+        .value.trim().toUpperCase();
 
       if (!code) {
 
@@ -2564,7 +2652,9 @@
 
         if (error) throw error;
 
-        const game = Array.isArray(data) ? data[0] : data;
+        const game = Array.isArray(data)
+          ? data[0]
+          : data;
 
         if (await openGame(game)) {
 
@@ -2624,6 +2714,7 @@
         if (error) throw error;
 
         currentPlayers = data || [];
+
         list.innerHTML = "";
 
         const ownPlayer = currentPlayers.find(
@@ -2642,19 +2733,25 @@
             ? "player-item personal"
             : "player-item";
 
-          const nickname = document.createElement("strong");
+          const nickname =
+            document.createElement("strong");
 
           nickname.textContent = player.nickname +
             (isPersonal ? " (Tu)" : "");
 
-          const balance = document.createElement("span");
-          balance.textContent = formatMoney(player.balance);
+          const balance =
+            document.createElement("span");
 
-          const status = document.createElement("small");
+          balance.textContent =
+            formatMoney(player.balance);
 
-          status.textContent = player.status === "bankrupt"
-            ? "Bancarotta"
-            : "Attivo";
+          const status =
+            document.createElement("small");
+
+          status.textContent =
+            player.status === "bankrupt"
+              ? "Bancarotta"
+              : "Attivo";
 
           if (player.status === "bankrupt") {
 
@@ -2672,7 +2769,9 @@
         if (!ownPlayer) {
 
           if (!currentPlayers.length) {
-            list.textContent = "Nessun giocatore trovato.";
+
+            list.textContent =
+              "Nessun giocatore trovato.";
           }
 
           return false;
@@ -2702,57 +2801,75 @@
       } finally {
 
         if (version === loadVersion) {
+
           button.disabled = false;
         }
       }
     }
 
-    $("createGameButton").addEventListener("click", createGame);
-    $("joinGameButton").addEventListener("click", joinGame);
+    $("createGameButton").addEventListener(
+      "click", createGame
+    );
 
-    $("showPlayersButton").addEventListener("click", () => {
+    $("joinGameButton").addEventListener(
+      "click", joinGame
+    );
 
-      $("playersSection").scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-      });
-    });
+    $("showPlayersButton").addEventListener(
+      "click", () => {
 
-    $("refreshPlayersButton").addEventListener("click", async () => {
-
-      if (await loadPlayers()) {
-        showMessage("Lista giocatori aggiornata!");
+        $("playersSection").scrollIntoView({
+          behavior: "smooth",
+          block: "start"
+        });
       }
-    });
+    );
 
-    $("copyCodeButton").addEventListener("click", async () => {
+    $("refreshPlayersButton").addEventListener(
+      "click", async () => {
 
-      try {
+        if (await loadPlayers()) {
 
-        await navigator.clipboard.writeText(
-          $("gameCode").textContent
-        );
-
-        showMessage("Codice copiato!");
-
-      } catch (error) {
-
-        showMessage("Non è stato possibile copiare il codice.");
+          showMessage("Lista giocatori aggiornata!");
+        }
       }
-    });
+    );
 
-    document.addEventListener("visibilitychange", async () => {
+    $("copyCodeButton").addEventListener(
+      "click", async () => {
 
-      if (
-        document.visibilityState === "visible" &&
-        currentGameId
-      ) {
+        try {
 
-        await loadPlayers(true);
+          await navigator.clipboard.writeText(
+            $("gameCode").textContent
+          );
 
-        if (isHistoryOpen()) loadHistory(true);
+          showMessage("Codice copiato!");
+
+        } catch (error) {
+
+          showMessage(
+            "Non è stato possibile copiare il codice."
+          );
+        }
       }
-    });
+    );
+
+    document.addEventListener(
+      "visibilitychange",
+      async () => {
+
+        if (
+          document.visibilityState === "visible" &&
+          currentGameId
+        ) {
+
+          await loadPlayers(true);
+
+          if (isHistoryOpen()) loadHistory(true);
+        }
+      }
+    );
 
     // ACCESSO E ACCOUNT
 
@@ -2790,11 +2907,13 @@
         if (error) throw error;
 
         if (!profile) {
+
           showMessage("Profilo non trovato.");
           return;
         }
 
         if (profile.last_game_id) {
+
           await restoreLastGame(profile.last_game_id);
         }
 
@@ -2827,7 +2946,8 @@
       $("loginForm").classList.remove("hidden");
       $("registerForm").classList.add("hidden");
 
-      $("formTitle").textContent = "Accedi al tuo conto";
+      $("formTitle").textContent =
+        "Accedi al tuo conto";
 
       $("switchButton").textContent =
         "Non hai un account? Registrati";
@@ -2855,132 +2975,155 @@
       setLiveStatus("CONNESSIONE IN CORSO");
     }
 
-    $("switchButton").addEventListener("click", () => {
+    $("switchButton").addEventListener(
+      "click", () => {
 
-      if (authBusy) return;
+        if (authBusy) return;
 
-      registering = !registering;
+        registering = !registering;
 
-      $("loginForm").classList.toggle("hidden", registering);
-      $("registerForm").classList.toggle("hidden", !registering);
+        $("loginForm").classList.toggle(
+          "hidden", registering
+        );
 
-      $("formTitle").textContent = registering
-        ? "Crea il tuo account"
-        : "Accedi al tuo conto";
+        $("registerForm").classList.toggle(
+          "hidden", !registering
+        );
 
-      $("switchButton").textContent = registering
-        ? "Hai già un account? Accedi"
-        : "Non hai un account? Registrati";
+        $("formTitle").textContent = registering
+          ? "Crea il tuo account"
+          : "Accedi al tuo conto";
 
-      $("message").classList.add("hidden");
-    });
+        $("switchButton").textContent = registering
+          ? "Hai già un account? Accedi"
+          : "Non hai un account? Registrati";
 
-    $("registerForm").addEventListener("submit", async event => {
-
-      event.preventDefault();
-
-      if (authBusy) return;
-
-      const nickname = $("nickname").value.trim();
-      const email = $("registerEmail").value.trim();
-      const password = $("registerPassword").value;
-
-      if (!nickname) {
-
-        showMessage("Inserisci un nickname.");
-        return;
+        $("message").classList.add("hidden");
       }
+    );
 
-      setAuthBusy(true);
+    $("registerForm").addEventListener(
+      "submit", async event => {
 
-      try {
+        event.preventDefault();
 
-        const { data, error } = await client.auth.signUp({
-          email,
-          password,
-          options: { data: { nickname } }
-        });
+        if (authBusy) return;
 
-        if (error) throw error;
+        const nickname = $("nickname").value.trim();
+        const email = $("registerEmail").value.trim();
+        const password = $("registerPassword").value;
 
-        if (data.session) {
+        if (!nickname) {
 
-          await loadAccount(data.session.user);
-
-        } else {
-
-          showMessage(
-            "Account creato! Controlla la tua email " +
-            "e conferma la registrazione prima di accedere."
-          );
+          showMessage("Inserisci un nickname.");
+          return;
         }
 
-      } catch (error) {
+        setAuthBusy(true);
 
-        showMessage("Registrazione: " + error.message);
+        try {
 
-      } finally {
+          const { data, error } =
+            await client.auth.signUp({
+              email,
+              password,
+              options: { data: { nickname } }
+            });
 
-        setAuthBusy(false);
+          if (error) throw error;
+
+          if (data.session) {
+
+            await loadAccount(data.session.user);
+
+          } else {
+
+            showMessage(
+              "Account creato! Controlla la tua email " +
+              "e conferma la registrazione prima di accedere."
+            );
+          }
+
+        } catch (error) {
+
+          showMessage("Registrazione: " + error.message);
+
+        } finally {
+
+          setAuthBusy(false);
+        }
       }
-    });
+    );
 
-    $("loginForm").addEventListener("submit", async event => {
+    $("loginForm").addEventListener(
+      "submit", async event => {
 
-      event.preventDefault();
+        event.preventDefault();
 
-      if (authBusy) return;
+        if (authBusy) return;
 
-      setAuthBusy(true);
+        setAuthBusy(true);
 
-      try {
+        try {
 
-        const { data, error } =
-          await client.auth.signInWithPassword({
-            email: $("loginEmail").value.trim(),
-            password: $("loginPassword").value
-          });
+          const { data, error } =
+            await client.auth.signInWithPassword({
+              email: $("loginEmail").value.trim(),
+              password: $("loginPassword").value
+            });
 
-        if (error) throw error;
+          if (error) throw error;
 
-        await loadAccount(data.user);
+          await loadAccount(data.user);
 
-      } catch (error) {
+        } catch (error) {
 
-        showMessage("Accesso non riuscito: " + error.message);
+          showMessage(
+            "Accesso non riuscito: " + error.message
+          );
 
-      } finally {
+        } finally {
 
-        setAuthBusy(false);
+          setAuthBusy(false);
+        }
       }
-    });
+    );
 
-    $("logoutButton").addEventListener("click", async () => {
+    $("logoutButton").addEventListener(
+      "click", async () => {
 
-      if (paymentBusy || gameBusy || cardBusy) return;
+        if (
+          paymentBusy ||
+          gameBusy ||
+          cardBusy
+        ) return;
 
-      setGameBusy(true);
+        setGameBusy(true);
 
-      try {
+        try {
 
-        const { error } = await client.auth.signOut({
-          scope: "local"
-        });
+          const { error } =
+            await client.auth.signOut({
+              scope: "local"
+            });
 
-        if (error) throw error;
+          if (error) throw error;
 
-        setLoggedOut();
-        await stopRealtime();
+          setLoggedOut();
+          await stopRealtime();
 
-      } catch (error) {
+        } catch (error) {
 
-        showMessage("Errore durante l'uscita: " + error.message);
+          showMessage(
+            "Errore durante l'uscita: " + error.message
+          );
 
-      } finally {
+        } finally {
 
-        setGameBusy(false);
+          setGameBusy(false);
+        }
       }
-    });
+    );
 
     async function checkSession() {
 
@@ -2988,11 +3131,13 @@
 
       try {
 
-        const { data, error } = await client.auth.getSession();
+        const { data, error } =
+          await client.auth.getSession();
 
         if (error) throw error;
 
         if (data.session) {
+
           await loadAccount(data.session.user);
         }
 

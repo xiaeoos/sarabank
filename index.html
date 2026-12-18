@@ -9,7 +9,6 @@
 
   <style>
     * { box-sizing: border-box; }
-
     html { scroll-behavior: smooth; }
 
     body {
@@ -211,7 +210,7 @@
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 25px;
     }
 
     .action-button {
@@ -238,13 +237,6 @@
       color: #d8b66a;
       font: normal 28px Georgia, serif;
       line-height: 1;
-    }
-
-    .coming-soon {
-      text-align: center;
-      font-size: 11px;
-      color: #aab4c6;
-      margin-bottom: 25px;
     }
 
     .game-code {
@@ -403,12 +395,136 @@
       line-height: 1.5;
     }
 
+    /* MESSAGGI DI SARA */
+
+    #saraDialog {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: radial-gradient(
+        ellipse at top,
+        #293b59,
+        #101b30 55%,
+        #0a1221
+      );
+      color: white;
+      overflow-y: auto;
+    }
+
+    #saraDialog::backdrop {
+      background: #101b30;
+    }
+
+    .sara-screen {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100%;
+      margin: auto;
+      padding: 45px 28px;
+      padding-top: max(45px, env(safe-area-inset-top));
+      padding-bottom: max(35px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .sara-symbol {
+      width: 76px;
+      height: 76px;
+      border: 1px solid #d8b66a;
+      border-radius: 50%;
+      color: #d8b66a;
+      font: italic 52px/74px Georgia, serif;
+      margin-bottom: 25px;
+      flex-shrink: 0;
+    }
+
+    .sara-name {
+      font: normal 25px Georgia, serif;
+      letter-spacing: 4px;
+      color: #d8b66a;
+    }
+
+    .sara-private {
+      color: #aab4c6;
+      font-size: 10px;
+      letter-spacing: 2px;
+      margin: 13px 0 30px;
+    }
+
+    .sara-deck {
+      font-size: 11px;
+      color: #d8b66a;
+      letter-spacing: 3px;
+      margin-bottom: 20px;
+    }
+
+    .sara-line {
+      width: 100%;
+      border: 0;
+      border-top: 1px solid #b99b58;
+      margin: 20px 0;
+    }
+
+    .sara-text {
+      font: normal 25px/1.5 Georgia, serif;
+      color: white;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .sara-subtitle {
+      font: italic 16px/1.7 Georgia, serif;
+      color: #b6c0d0;
+      margin: 20px 0;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .sara-amount {
+      font: normal 36px Georgia, serif;
+      color: #d8b66a;
+      margin: 10px 0 20px;
+    }
+
+    #saraStatus {
+      color: #aab4c6;
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 12px 0;
+      overflow-wrap: anywhere;
+    }
+
+    #saraStatus.success {
+      color: #8bc9a3;
+    }
+
+    #saraStatus.error {
+      color: #ed9999;
+    }
+
+    .sara-buttons {
+      width: 100%;
+    }
+
     .footer {
       text-align: center;
       color: #78869d;
       font-size: 10px;
       letter-spacing: 1px;
       margin-top: 35px;
+    }
+
+    body.dialog-open {
+      overflow: hidden;
     }
   </style>
 </head>
@@ -423,10 +539,8 @@
     <section id="intro" class="card">
       <div class="gold">PRIVATE BANKING</div>
       <h2>La tua banca personale.</h2>
-      <p>
-        Gestisci il tuo conto, gioca con i tuoi amici
-        e ricevi i messaggi di Sara.
-      </p>
+      <p>Gestisci il tuo conto, gioca con i tuoi amici
+        e ricevi i messaggi di Sara.</p>
     </section>
 
     <section id="auth">
@@ -434,39 +548,27 @@
       <h2 id="formTitle">Accedi al tuo conto</h2>
 
       <form id="registerForm" class="hidden">
-
-        <input id="nickname"
-          placeholder="Nickname"
+        <input id="nickname" placeholder="Nickname"
           required maxlength="24">
 
-        <input id="registerEmail"
-          type="email"
-          placeholder="Email"
-          required>
+        <input id="registerEmail" type="email"
+          placeholder="Email" required>
 
-        <input id="registerPassword"
-          type="password"
+        <input id="registerPassword" type="password"
           placeholder="Password (almeno 8 caratteri)"
           minlength="8" required>
 
         <button type="submit">CREA ACCOUNT</button>
-
       </form>
 
       <form id="loginForm">
+        <input id="loginEmail" type="email"
+          placeholder="Email" required>
 
-        <input id="loginEmail"
-          type="email"
-          placeholder="Email"
-          required>
-
-        <input id="loginPassword"
-          type="password"
-          placeholder="Password"
-          required>
+        <input id="loginPassword" type="password"
+          placeholder="Password" required>
 
         <button type="submit">ACCEDI</button>
-
       </form>
 
       <button id="switchButton"
@@ -497,7 +599,6 @@
             class="balance-amount">—</div>
 
           <div class="card-bottom">
-
             <div id="accountHolder"
               class="account-holder">—</div>
 
@@ -505,7 +606,6 @@
               class="account-status">
               CARICAMENTO
             </div>
-
           </div>
 
         </div>
@@ -538,23 +638,21 @@
             Giocatori
           </button>
 
-          <button class="action-button" disabled>
+          <button id="imprevistiButton"
+            class="action-button" disabled>
             <span class="action-symbol">!</span>
             Imprevisti
           </button>
 
-          <button class="action-button" disabled>
+          <button id="probabilitaButton"
+            class="action-button" disabled>
             <span class="action-symbol">?</span>
             Probabilità
           </button>
 
         </div>
 
-        <p class="coming-soon">
-          Imprevisti e Probabilità saranno disponibili a breve.
-        </p>
-
-        <!-- MODULO OPERAZIONI -->
+        <!-- PAGAMENTI -->
 
         <section id="paymentSection" class="card hidden">
 
@@ -563,24 +661,19 @@
           </h2>
 
           <p>Saldo disponibile</p>
-
           <div id="paymentBalance"
             class="payment-balance">—</div>
 
           <form id="paymentForm">
 
             <div id="recipientGroup">
-
-              <label for="recipient">
-                Destinatario
-              </label>
+              <label for="recipient">Destinatario</label>
 
               <select id="recipient">
                 <option value="">
                   Seleziona un giocatore
                 </option>
               </select>
-
             </div>
 
             <div id="bankDirectionGroup" class="hidden">
@@ -590,29 +683,19 @@
               </label>
 
               <select id="bankDirection">
-
-                <option value="pay">
-                  Paga la banca
-                </option>
-
+                <option value="pay">Paga la banca</option>
                 <option value="receive">
                   Ricevi dalla banca
                 </option>
-
               </select>
-
             </div>
 
-            <label for="paymentAmount">
-              Importo (€)
-            </label>
+            <label for="paymentAmount">Importo (€)</label>
 
-            <input id="paymentAmount"
-              type="text"
+            <input id="paymentAmount" type="text"
               inputmode="decimal"
               placeholder="0,00"
-              maxlength="13"
-              required>
+              maxlength="13" required>
 
             <label id="descriptionLabel"
               for="paymentDescription">
@@ -646,20 +729,11 @@
 
           <h2 class="gold">Ultimi movimenti</h2>
 
-          <label for="historyFilter">
-            Visualizza
-          </label>
+          <label for="historyFilter">Visualizza</label>
 
           <select id="historyFilter">
-
-            <option value="personal">
-              I miei movimenti
-            </option>
-
-            <option value="all">
-              Tutta la partita
-            </option>
-
+            <option value="personal">I miei movimenti</option>
+            <option value="all">Tutta la partita</option>
           </select>
 
           <p id="historyStatus" role="status"></p>
@@ -669,7 +743,6 @@
           <p id="historyPage"></p>
 
           <div class="history-pagination">
-
             <button id="previousHistoryButton"
               class="secondary" disabled>
               PRECEDENTE
@@ -679,7 +752,6 @@
               class="secondary" disabled>
               SUCCESSIVA
             </button>
-
           </div>
 
           <button id="refreshHistoryButton"
@@ -695,16 +767,13 @@
         </section>
 
         <section id="gameInfo" class="card hidden">
-
           <div class="gold">LA TUA PARTITA</div>
           <p>Codice d'invito</p>
-
           <div id="gameCode" class="game-code"></div>
 
           <button id="copyCodeButton" class="secondary">
             COPIA CODICE
           </button>
-
         </section>
 
         <section id="playersSection" class="card hidden">
@@ -733,26 +802,19 @@
         <h2>Crea una partita</h2>
         <p>Apri una nuova partita e invita i tuoi amici.</p>
 
-        <button id="createGameButton">
-          CREA PARTITA
-        </button>
+        <button id="createGameButton">CREA PARTITA</button>
 
         <h2>Unisciti a una partita</h2>
         <p>Inserisci il codice ricevuto da un altro giocatore.</p>
 
-        <input id="inviteCode"
-          placeholder="Codice d'invito"
+        <input id="inviteCode" placeholder="Codice d'invito"
           autocapitalize="characters">
 
-        <button id="joinGameButton">
-          UNISCITI
-        </button>
+        <button id="joinGameButton">UNISCITI</button>
 
       </section>
 
-      <button id="logoutButton" class="secondary">
-        ESCI
-      </button>
+      <button id="logoutButton" class="secondary">ESCI</button>
 
     </section>
 
@@ -763,6 +825,58 @@
     </div>
 
   </main>
+
+  <!-- SCHERMATA INTERA DI SARA -->
+
+  <dialog id="saraDialog" aria-labelledby="saraDeck">
+
+    <div class="sara-screen">
+
+      <div class="sara-symbol">S</div>
+      <div class="sara-name">SARA BANK</div>
+
+      <div class="sara-private">
+        MESSAGGIO PRIVATO DA SARA
+      </div>
+
+      <div id="saraDeck" class="sara-deck"></div>
+
+      <hr class="sara-line">
+
+      <div id="saraText" class="sara-text"></div>
+
+      <div id="saraSubtitle" class="sara-subtitle"></div>
+
+      <hr class="sara-line">
+
+      <div id="saraAmount" class="sara-amount"></div>
+
+      <div id="saraStatus" role="status"></div>
+
+      <div class="sara-buttons">
+
+        <button id="payCardButton" class="hidden">
+          PAGA ORA
+        </button>
+
+        <button id="ackCardButton" class="hidden">
+          HO CAPITO
+        </button>
+
+        <button id="retryCardButton"
+          class="secondary hidden">
+          RIPROVA
+        </button>
+
+        <button id="closeCardButton"
+          class="secondary hidden">
+          TORNA AL CONTO
+        </button>
+
+      </div>
+    </div>
+
+  </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
@@ -788,6 +902,7 @@
     let authBusy = false;
     let gameBusy = false;
     let paymentBusy = false;
+    let cardBusy = false;
 
     let paymentMode = "transfer";
     let pendingPayment = null;
@@ -799,6 +914,11 @@
     let historyLoading = false;
 
     const historyPageSize = 20;
+
+    let activeCard = null;
+    let drawRequest = null;
+    let retryDeck = null;
+    let cardProblem = "";
 
     function showMessage(text) {
       $("message").textContent = text;
@@ -819,9 +939,8 @@
     }
 
     function setLiveStatus(text, state = "") {
-      const element = $("liveStatus");
-      element.textContent = text;
-      element.className = "live-status " + state;
+      $("liveStatus").textContent = text;
+      $("liveStatus").className = "live-status " + state;
     }
 
     function setAuthBusy(disabled) {
@@ -834,9 +953,24 @@
       });
     }
 
+    function isActive() {
+      return Boolean(
+        personalPlayer &&
+        personalPlayer.status === "active" &&
+        Number(personalPlayer.balance) > -500
+      );
+    }
+
+    function cardOutstanding() {
+      return Boolean(
+        drawRequest ||
+        (activeCard && activeCard.status === "pending")
+      );
+    }
+
     function updateBusyControls() {
 
-      const busy = gameBusy || paymentBusy;
+      const busy = gameBusy || paymentBusy || cardBusy;
 
       $("createGameButton").disabled = busy;
       $("joinGameButton").disabled = busy;
@@ -846,19 +980,12 @@
         busy || !currentGameId;
 
       updatePaymentControls();
+      updateCardControls();
     }
 
     function setGameBusy(value) {
       gameBusy = value;
       updateBusyControls();
-    }
-
-    function isActive() {
-      return Boolean(
-        personalPlayer &&
-        personalPlayer.status === "active" &&
-        Number(personalPlayer.balance) > -500
-      );
     }
 
     // SALDO PERSONALE
@@ -874,15 +1001,13 @@
 
         balance.textContent = "—";
         balance.className = "balance-amount";
-
         $("paymentBalance").textContent = "—";
         $("accountHolder").textContent = "—";
 
         status.textContent = "NON DISPONIBILE";
         status.className = "account-status";
 
-        updatePaymentControls();
-
+        updateBusyControls();
         return;
       }
 
@@ -908,8 +1033,494 @@
         ? "account-status bankrupt"
         : "account-status active";
 
-      updatePaymentControls();
+      updateBusyControls();
     }
+
+    // MESSAGGI DI SARA
+
+    function cardStorageKey() {
+      return "sara-bank-draw:" +
+        currentUserId + ":" + currentGameId;
+    }
+
+    function deckName(deck) {
+      return deck === "imprevisti"
+        ? "IMPREVISTI"
+        : "PROBABILITÀ";
+    }
+
+    function openSaraDialog() {
+
+      const dialog = $("saraDialog");
+
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+
+      document.body.classList.add("dialog-open");
+    }
+
+    function closeSaraDialog() {
+
+      if ($("saraDialog").open) {
+        $("saraDialog").close();
+      }
+
+      document.body.classList.remove("dialog-open");
+    }
+
+    $("saraDialog").addEventListener(
+      "cancel", event => event.preventDefault()
+    );
+
+    function updateCardControls() {
+
+      const busy = gameBusy || paymentBusy || cardBusy;
+
+      const allowed =
+        Boolean(currentGameId) &&
+        (
+          (isActive() && !pendingPayment) ||
+          cardOutstanding()
+        );
+
+      $("imprevistiButton").disabled =
+        busy || !allowed;
+
+      $("probabilitaButton").disabled =
+        busy || !allowed;
+
+      $("payCardButton").disabled = busy;
+      $("ackCardButton").disabled = busy;
+      $("retryCardButton").disabled = busy;
+      $("closeCardButton").disabled = busy;
+    }
+
+    function renderCard() {
+
+      openSaraDialog();
+
+      const pending =
+        activeCard?.status === "pending";
+
+      const amount =
+        Number(activeCard?.amount || 0);
+
+      if (activeCard) {
+
+        $("saraDeck").textContent =
+          deckName(activeCard.deck);
+
+        $("saraText").textContent =
+          activeCard.card_text;
+
+        $("saraSubtitle").textContent =
+          activeCard.subtitle;
+
+        $("saraAmount").textContent =
+          amount > 0
+            ? "− " + formatMoney(amount)
+            : "";
+
+      } else {
+
+        $("saraDeck").textContent =
+          retryDeck ? deckName(retryDeck) : "";
+
+        $("saraText").textContent = cardBusy
+          ? "Sara sta preparando il tuo messaggio..."
+          : "Messaggio non ancora disponibile";
+
+        $("saraSubtitle").textContent = "";
+        $("saraAmount").textContent = "";
+      }
+
+      $("payCardButton").classList.toggle(
+        "hidden",
+        !(activeCard && pending && amount > 0)
+      );
+
+      $("ackCardButton").classList.toggle(
+        "hidden",
+        !(activeCard && (!pending || amount === 0))
+      );
+
+      $("retryCardButton").classList.toggle(
+        "hidden",
+        Boolean(activeCard) || !cardProblem
+      );
+
+      $("closeCardButton").classList.toggle(
+        "hidden",
+        Boolean(activeCard) &&
+        !(pending && amount > 0 && !isActive())
+      );
+
+      $("saraStatus").className = "";
+
+      if (cardProblem) {
+
+        $("saraStatus").textContent = cardProblem;
+        $("saraStatus").className = "error";
+
+      } else if (activeCard?.status === "paid") {
+
+        $("saraStatus").textContent =
+          "PAGAMENTO EFFETTUATO";
+
+        $("saraStatus").className = "success";
+
+      } else if (cardBusy) {
+
+        $("saraStatus").textContent =
+          "Operazione in corso...";
+
+      } else {
+
+        $("saraStatus").textContent = "";
+      }
+
+      updateCardControls();
+    }
+
+    function clearDrawRequest() {
+
+      localStorage.removeItem(cardStorageKey());
+      drawRequest = null;
+    }
+
+    async function fetchPendingCard() {
+
+      const { data, error } = await client.rpc(
+        "get_pending_card",
+        { p_game_id: currentGameId }
+      );
+
+      if (error) throw error;
+
+      activeCard = Array.isArray(data)
+        ? data[0] || null
+        : data || null;
+
+      return activeCard;
+    }
+
+    async function performDraw() {
+
+      const { data, error } = await client.rpc(
+        "draw_card",
+        drawRequest
+      );
+
+      if (error) {
+
+        if (error.code === "P0001") {
+
+          clearDrawRequest();
+
+          if (
+            error.message.includes(
+              "Hai già una carta"
+            )
+          ) {
+
+            await fetchPendingCard();
+
+            if (activeCard) return;
+          }
+        }
+
+        throw error;
+      }
+
+      activeCard = Array.isArray(data)
+        ? data[0]
+        : data;
+
+      if (!activeCard?.draw_id) {
+        throw new Error("Conferma pescata non ricevuta.");
+      }
+
+      clearDrawRequest();
+    }
+
+    async function drawCard(deck) {
+
+      if (
+        gameBusy ||
+        paymentBusy ||
+        cardBusy ||
+        !currentGameId
+      ) return;
+
+      if (activeCard) {
+
+        renderCard();
+        return;
+      }
+
+      if (pendingPayment && !drawRequest) {
+
+        showMessage(
+          "Completa prima l'operazione bancaria in sospeso."
+        );
+
+        return;
+      }
+
+      cardBusy = true;
+      cardProblem = "";
+      retryDeck = drawRequest?.p_deck || deck;
+
+      updateBusyControls();
+      renderCard();
+
+      try {
+
+        if (!drawRequest) {
+
+          await fetchPendingCard();
+
+          if (activeCard) return;
+
+          if (!isActive()) {
+            throw new Error("Il tuo conto non è attivo.");
+          }
+
+          const request = {
+            p_game_id: currentGameId,
+            p_deck: deck,
+            p_request_id: crypto.randomUUID()
+          };
+
+          localStorage.setItem(
+            cardStorageKey(),
+            JSON.stringify(request)
+          );
+
+          drawRequest = request;
+        }
+
+        await performDraw();
+
+      } catch (error) {
+
+        cardProblem =
+          "Impossibile recuperare il messaggio: " +
+          error.message +
+          ". Puoi riprovare.";
+
+      } finally {
+
+        cardBusy = false;
+        updateBusyControls();
+        renderCard();
+      }
+    }
+
+    async function restoreCard() {
+
+      if (!currentGameId || cardBusy) return;
+
+      cardBusy = true;
+      cardProblem = "";
+
+      updateBusyControls();
+
+      try {
+
+        const saved = localStorage.getItem(
+          cardStorageKey()
+        );
+
+        if (saved) {
+
+          const request = JSON.parse(saved);
+
+          if (
+            request.p_game_id === currentGameId &&
+            request.p_request_id
+          ) {
+
+            drawRequest = request;
+            retryDeck = request.p_deck;
+
+            await performDraw();
+          }
+
+        } else {
+
+          await fetchPendingCard();
+        }
+
+      } catch (error) {
+
+        cardProblem =
+          "Impossibile recuperare la carta in sospeso: " +
+          error.message;
+
+      } finally {
+
+        cardBusy = false;
+        updateBusyControls();
+
+        if (activeCard || drawRequest || cardProblem) {
+          renderCard();
+        }
+      }
+    }
+
+    async function resolveCard(action) {
+
+      if (
+        !activeCard ||
+        cardBusy ||
+        gameBusy
+      ) return;
+
+      const card = activeCard;
+
+      if (card.status !== "pending") {
+
+        activeCard = null;
+        cardProblem = "";
+
+        closeSaraDialog();
+        updateBusyControls();
+
+        return;
+      }
+
+      if (
+        action === "pay" &&
+        Number(personalPlayer?.balance) -
+          Number(card.amount) <= -500
+      ) {
+
+        if (!confirm(
+          "Questo pagamento comporta la bancarotta. " +
+          "Vuoi continuare?"
+        )) return;
+      }
+
+      cardBusy = true;
+      cardProblem = "";
+
+      updateBusyControls();
+      renderCard();
+
+      try {
+
+        const { data, error } = await client.rpc(
+          "resolve_card",
+          {
+            p_game_id: currentGameId,
+            p_draw_id: card.draw_id,
+            p_action: action
+          }
+        );
+
+        if (error) throw error;
+
+        if (
+          data !== "paid" &&
+          data !== "acknowledged"
+        ) {
+
+          throw new Error("Conferma non ricevuta.");
+        }
+
+        activeCard.status = data;
+
+        if (data === "paid") {
+
+          await loadPlayers(true);
+
+          if (isHistoryOpen()) {
+            loadHistory(true);
+          }
+
+        } else {
+
+          activeCard = null;
+          closeSaraDialog();
+        }
+
+      } catch (error) {
+
+        cardProblem =
+          "Operazione non confermata: " +
+          error.message +
+          ". Puoi riprovare senza duplicare la carta.";
+
+      } finally {
+
+        cardBusy = false;
+        updateBusyControls();
+
+        if (activeCard) {
+          renderCard();
+        }
+      }
+    }
+
+    function resetCards() {
+
+      activeCard = null;
+      drawRequest = null;
+      retryDeck = null;
+      cardProblem = "";
+
+      closeSaraDialog();
+    }
+
+    $("imprevistiButton").addEventListener(
+      "click", () => drawCard("imprevisti")
+    );
+
+    $("probabilitaButton").addEventListener(
+      "click", () => drawCard("probabilita")
+    );
+
+    $("payCardButton").addEventListener(
+      "click", () => resolveCard("pay")
+    );
+
+    $("ackCardButton").addEventListener(
+      "click", () => resolveCard("acknowledge")
+    );
+
+    $("retryCardButton").addEventListener(
+      "click", () => {
+
+        if (retryDeck || drawRequest) {
+
+          drawCard(
+            drawRequest?.p_deck || retryDeck
+          );
+
+        } else {
+
+          restoreCard();
+        }
+      }
+    );
+
+    $("closeCardButton").addEventListener(
+      "click", () => {
+
+        if (cardBusy) return;
+
+        if (
+          activeCard &&
+          activeCard.status === "pending" &&
+          isActive()
+        ) return;
+
+        closeSaraDialog();
+        updateBusyControls();
+      }
+    );
 
     // CRONOLOGIA
 
@@ -922,11 +1533,9 @@
 
       if (!memberId) return "Sara Bank";
 
-      const player = currentPlayers.find(
-        item => item.id === memberId
-      );
-
-      return player?.nickname || "Giocatore";
+      return currentPlayers.find(
+        player => player.id === memberId
+      )?.nickname || "Giocatore";
     }
 
     function formatDate(value) {
@@ -946,42 +1555,30 @@
 
       const ownId = personalPlayer?.id;
 
-      historyRows.forEach(transaction => {
+      historyRows.forEach(t => {
 
         const incoming =
-          Boolean(ownId) &&
-          transaction.to_member_id === ownId;
+          Boolean(ownId) && t.to_member_id === ownId;
 
         const outgoing =
-          Boolean(ownId) &&
-          transaction.from_member_id === ownId;
+          Boolean(ownId) && t.from_member_id === ownId;
 
         const direction = incoming
           ? "incoming"
-          : outgoing
-            ? "outgoing"
-            : "";
+          : outgoing ? "outgoing" : "";
 
-        const fromName = getPlayerName(
-          transaction.from_member_id
-        );
-
-        const toName = getPlayerName(
-          transaction.to_member_id
-        );
+        const from = getPlayerName(t.from_member_id);
+        const to = getPlayerName(t.to_member_id);
 
         const item = document.createElement("div");
         item.className = "transaction-item";
 
         const icon = document.createElement("div");
-        icon.className =
-          "transaction-icon " + direction;
+        icon.className = "transaction-icon " + direction;
 
         icon.textContent = incoming
           ? "↙︎"
-          : outgoing
-            ? "↗︎"
-            : "↔︎";
+          : outgoing ? "↗︎" : "↔︎";
 
         const details = document.createElement("div");
         details.className = "transaction-details";
@@ -989,17 +1586,17 @@
         const name = document.createElement("strong");
         name.className = "transaction-name";
 
-        if (incoming) {
+        if (t.transaction_type === "card_payment" && outgoing) {
 
-          name.textContent = "Ricevuto da " + fromName;
-
-        } else if (outgoing) {
-
-          name.textContent = "Pagamento a " + toName;
+          name.textContent = "Pagamento carta di Sara";
 
         } else {
 
-          name.textContent = fromName + " → " + toName;
+          name.textContent = incoming
+            ? "Ricevuto da " + from
+            : outgoing
+              ? "Pagamento a " + to
+              : from + " → " + to;
         }
 
         const amount = document.createElement("div");
@@ -1007,14 +1604,9 @@
         amount.className =
           "transaction-amount " + direction;
 
-        const sign = incoming
-          ? "+ "
-          : outgoing
-            ? "− "
-            : "";
-
         amount.textContent =
-          sign + formatMoney(transaction.amount);
+          (incoming ? "+ " : outgoing ? "− " : "") +
+          formatMoney(t.amount);
 
         const description = document.createElement("div");
 
@@ -1022,23 +1614,14 @@
           "transaction-description";
 
         description.textContent =
-          transaction.description || "Nessuna causale";
+          t.description || "Nessuna causale";
 
         const date = document.createElement("div");
-
         date.className = "transaction-date";
+        date.textContent = formatDate(t.created_at);
 
-        date.textContent =
-          formatDate(transaction.created_at);
-
-        details.appendChild(name);
-        details.appendChild(amount);
-        details.appendChild(description);
-        details.appendChild(date);
-
-        item.appendChild(icon);
-        item.appendChild(details);
-
+        details.append(name, amount, description, date);
+        item.append(icon, details);
         list.appendChild(item);
       });
     }
@@ -1067,7 +1650,6 @@
       historyLoading = false;
 
       $("historyFilter").value = "personal";
-
       $("historyList").innerHTML = "";
       $("historyStatus").textContent = "";
       $("historySection").classList.add("hidden");
@@ -1106,10 +1688,7 @@
       try {
 
         if (filter === "personal" && !ownId) {
-
-          throw new Error(
-            "Conto personale non disponibile."
-          );
+          throw new Error("Conto personale non disponibile.");
         }
 
         let query = client
@@ -1143,17 +1722,12 @@
           currentUserId !== userId
         ) return;
 
-        if (error) {
-          throw new Error(error.message);
-        }
+        if (error) throw error;
 
         const rows = data || [];
 
-        historyHasMore =
-          rows.length > historyPageSize;
-
-        historyRows =
-          rows.slice(0, historyPageSize);
+        historyHasMore = rows.length > historyPageSize;
+        historyRows = rows.slice(0, historyPageSize);
 
         renderHistory();
 
@@ -1168,7 +1742,6 @@
 
           historyRows = [];
           historyHasMore = false;
-
           $("historyList").innerHTML = "";
 
           $("historyStatus").textContent =
@@ -1180,75 +1753,60 @@
         if (version === historyVersion) {
 
           historyLoading = false;
-
           updateHistoryControls();
         }
       }
     }
 
-    $("historyButton").addEventListener(
-      "click", () => {
+    $("historyButton").addEventListener("click", () => {
 
-        if (!currentGameId || gameBusy) return;
+      if (!currentGameId || gameBusy) return;
 
-        $("historySection").classList.remove("hidden");
+      $("historySection").classList.remove("hidden");
 
-        historyPageIndex = 0;
+      historyPageIndex = 0;
+      loadHistory();
 
-        loadHistory();
+      $("historySection").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    });
 
-        $("historySection").scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
-      }
-    );
+    $("historyFilter").addEventListener("change", () => {
+      historyPageIndex = 0;
+      loadHistory();
+    });
 
-    $("historyFilter").addEventListener(
-      "change", () => {
+    $("previousHistoryButton").addEventListener("click", () => {
 
-        historyPageIndex = 0;
-        loadHistory();
-      }
-    );
+      if (historyLoading || historyPageIndex === 0) return;
 
-    $("previousHistoryButton").addEventListener(
-      "click", () => {
+      historyPageIndex--;
+      loadHistory();
+    });
 
-        if (historyLoading || historyPageIndex === 0) {
-          return;
-        }
+    $("nextHistoryButton").addEventListener("click", () => {
 
-        historyPageIndex--;
-        loadHistory();
-      }
-    );
+      if (historyLoading || !historyHasMore) return;
 
-    $("nextHistoryButton").addEventListener(
-      "click", () => {
-
-        if (historyLoading || !historyHasMore) return;
-
-        historyPageIndex++;
-        loadHistory();
-      }
-    );
+      historyPageIndex++;
+      loadHistory();
+    });
 
     $("refreshHistoryButton").addEventListener(
       "click", () => loadHistory()
     );
 
-    $("closeHistoryButton").addEventListener(
-      "click", () => {
+    $("closeHistoryButton").addEventListener("click", () => {
 
-        historyVersion++;
-        historyLoading = false;
+      historyVersion++;
+      historyLoading = false;
 
-        $("historySection").classList.add("hidden");
-      }
-    );
+      $("historySection").classList.add("hidden");
+    });
 
-    // DESTINATARI DISPONIBILI
+    // PAGAMENTI BANCARI
 
     function eligibleRecipients() {
       return currentPlayers.filter(player =>
@@ -1264,8 +1822,6 @@
         : "transfer";
     }
 
-    // MODULO PAGAMENTI E BANCA
-
     function updatePaymentControls() {
 
       if (pendingPayment) {
@@ -1273,8 +1829,12 @@
       }
 
       const bankMode = paymentMode === "bank";
-      const busy = gameBusy || paymentBusy;
-      const locked = busy || Boolean(pendingPayment);
+      const busy = gameBusy || paymentBusy || cardBusy;
+
+      const locked =
+        busy ||
+        Boolean(pendingPayment) ||
+        cardOutstanding();
 
       const select = $("recipient");
       const previous = select.value;
@@ -1283,8 +1843,7 @@
 
       select.innerHTML = "";
 
-      const placeholder =
-        document.createElement("option");
+      const placeholder = document.createElement("option");
 
       placeholder.value = "";
 
@@ -1296,9 +1855,7 @@
 
       recipients.forEach(player => {
 
-        const option =
-          document.createElement("option");
-
+        const option = document.createElement("option");
         option.value = player.id;
         option.textContent = player.nickname;
 
@@ -1323,8 +1880,7 @@
 
           if (!exists) {
 
-            const option =
-              document.createElement("option");
+            const option = document.createElement("option");
 
             option.value =
               pendingPayment.p_to_member_id;
@@ -1335,8 +1891,7 @@
             select.appendChild(option);
           }
 
-          select.value =
-            pendingPayment.p_to_member_id;
+          select.value = pendingPayment.p_to_member_id;
         }
 
         $("paymentAmount").value =
@@ -1369,11 +1924,8 @@
       select.disabled = locked || bankMode;
       select.required = !bankMode;
 
-      $("bankDirection").disabled =
-        locked || !bankMode;
-
+      $("bankDirection").disabled = locked || !bankMode;
       $("paymentAmount").disabled = locked;
-
       $("paymentDescription").disabled = locked;
       $("paymentDescription").required = bankMode;
 
@@ -1384,6 +1936,7 @@
 
       $("sendMoneyButton").disabled =
         busy ||
+        cardOutstanding() ||
         (
           pendingPayment
             ? pendingMode() !== "transfer"
@@ -1392,18 +1945,17 @@
 
       $("bankButton").disabled =
         busy ||
+        cardOutstanding() ||
         (
           pendingPayment
             ? pendingMode() !== "bank"
             : !canBank
         );
 
-      const allowed = bankMode
-        ? canBank
-        : canTransfer;
-
       $("confirmPaymentButton").disabled =
-        busy || (!allowed && !pendingPayment);
+        busy ||
+        cardOutstanding() ||
+        (!(bankMode ? canBank : canTransfer) && !pendingPayment);
 
       $("closePaymentButton").disabled = busy;
 
@@ -1419,7 +1971,12 @@
 
     function openPaymentForm(mode) {
 
-      if (gameBusy || paymentBusy) return;
+      if (
+        gameBusy ||
+        paymentBusy ||
+        cardBusy ||
+        cardOutstanding()
+      ) return;
 
       if (pendingPayment) {
 
@@ -1445,8 +2002,6 @@
         block: "start"
       });
     }
-
-    // PROTEZIONE CONTRO PAGAMENTI DUPLICATI
 
     function paymentStorageKey() {
       return "sara-bank-payment:" +
@@ -1476,19 +2031,12 @@
             pendingPayment = request;
             paymentMode = pendingMode();
 
-            $("paymentSection")
-              .classList.remove("hidden");
+            $("paymentSection").classList.remove("hidden");
 
             showPaymentMessage(
               "Hai un'operazione in attesa di verifica. " +
               "Premi VERIFICA / RIPROVA OPERAZIONE.",
               "error"
-            );
-
-          } else {
-
-            showMessage(
-              "Operazione in attesa non riconosciuta."
             );
           }
         }
@@ -1496,24 +2044,20 @@
       } catch (error) {
 
         showMessage(
-          "Non è stato possibile recuperare " +
-          "un'eventuale operazione in attesa."
+          "Impossibile recuperare l'operazione in attesa."
         );
       }
 
-      updatePaymentControls();
+      updateBusyControls();
     }
 
     function clearPendingPayment() {
 
       try {
 
-        localStorage.removeItem(
-          paymentStorageKey()
-        );
+        localStorage.removeItem(paymentStorageKey());
 
       } catch (error) {
-
         return false;
       }
 
@@ -1521,20 +2065,17 @@
 
       $("paymentForm").reset();
 
-      updatePaymentControls();
+      updateBusyControls();
 
       return true;
     }
-
-    // PREPARA NUOVA OPERAZIONE
 
     function preparePayment() {
 
       if (!isActive()) {
 
         showPaymentMessage(
-          "Il tuo conto non è attivo.",
-          "error"
+          "Il tuo conto non è attivo.", "error"
         );
 
         return false;
@@ -1563,10 +2104,7 @@
 
       if (bankMode && !description) {
 
-        showPaymentMessage(
-          "Inserisci una causale.",
-          "error"
-        );
+        showPaymentMessage("Inserisci una causale.", "error");
 
         return false;
       }
@@ -1586,16 +2124,7 @@
 
         const direction = $("bankDirection").value;
 
-        if (
-          direction !== "pay" &&
-          direction !== "receive"
-        ) {
-
-          showPaymentMessage(
-            "Seleziona un'operazione valida.",
-            "error"
-          );
-
+        if (!["pay", "receive"].includes(direction)) {
           return false;
         }
 
@@ -1605,10 +2134,8 @@
         debit = direction === "pay";
 
         confirmation = debit
-          ? "Vuoi pagare " + formatMoney(amount) +
-            " alla banca?"
-          : "Vuoi ricevere " + formatMoney(amount) +
-            " dalla banca?";
+          ? "Vuoi pagare " + formatMoney(amount) + " alla banca?"
+          : "Vuoi ricevere " + formatMoney(amount) + " dalla banca?";
 
       } else {
 
@@ -1619,8 +2146,7 @@
         if (!recipient) {
 
           showPaymentMessage(
-            "Seleziona un destinatario valido.",
-            "error"
+            "Seleziona un destinatario valido.", "error"
           );
 
           return false;
@@ -1635,9 +2161,7 @@
       }
 
       if (description) {
-
-        confirmation +=
-          "\n\nCausale: " + description;
+        confirmation += "\n\nCausale: " + description;
       }
 
       if (
@@ -1646,13 +2170,10 @@
       ) {
 
         confirmation +=
-          "\n\nATTENZIONE: con questa operazione " +
-          "potresti raggiungere la bancarotta.";
+          "\n\nATTENZIONE: potresti raggiungere la bancarotta.";
       }
 
-      if (!window.confirm(confirmation)) {
-        return false;
-      }
+      if (!window.confirm(confirmation)) return false;
 
       try {
 
@@ -1670,16 +2191,13 @@
       } catch (error) {
 
         showPaymentMessage(
-          "Impossibile preparare l'operazione. " +
-          "Nessun pagamento è stato inviato.",
+          "Impossibile preparare l'operazione.",
           "error"
         );
 
         return false;
       }
     }
-
-    // ESEGUI OPERAZIONE
 
     async function sendPayment(event) {
 
@@ -1688,69 +2206,53 @@
       if (
         paymentBusy ||
         gameBusy ||
+        cardBusy ||
+        cardOutstanding() ||
         !currentUserId ||
         !currentGameId
       ) return;
 
-      if (!pendingPayment && !preparePayment()) {
-        return;
-      }
+      if (!pendingPayment && !preparePayment()) return;
 
       paymentBusy = true;
 
       updateBusyControls();
 
-      showPaymentMessage(
-        "Operazione in elaborazione..."
-      );
+      showPaymentMessage("Operazione in elaborazione...");
 
       try {
 
         const { recipientName, ...parameters } =
           pendingPayment;
 
-        const isBankOperation =
-          Boolean(parameters.p_direction);
-
-        const functionName = isBankOperation
-          ? "bank_operation"
-          : "transfer_money";
+        const bankMode = Boolean(parameters.p_direction);
 
         const { data: transactionId, error } =
           await client.rpc(
-            functionName,
+            bankMode ? "bank_operation" : "transfer_money",
             parameters
           );
 
         if (error) {
 
           if (
-            error.code === "P0001" ||
-            error.code === "22003" ||
-            error.code === "22P02" ||
-            error.code === "42501"
+            ["P0001", "22003", "22P02", "42501"]
+              .includes(error.code)
           ) {
 
             const cleared = clearPendingPayment();
 
             showPaymentMessage(
-              "Operazione non eseguita: " +
-              error.message +
-              (
-                cleared
-                  ? ""
-                  : " Non è stato possibile rimuovere " +
-                    "la richiesta salvata."
-              ),
+              "Operazione non eseguita: " + error.message +
+              (cleared ? "" : " Richiesta salvata non rimossa."),
               "error"
             );
 
           } else {
 
             showPaymentMessage(
-              "Non abbiamo ancora ricevuto la conferma. " +
-              "Premi VERIFICA / RIPROVA OPERAZIONE " +
-              "per controllare la stessa richiesta.",
+              "Conferma non ricevuta. " +
+              "Premi VERIFICA / RIPROVA OPERAZIONE.",
               "error"
             );
           }
@@ -1758,69 +2260,42 @@
           return;
         }
 
-        if (
-          !transactionId ||
-          transactionId !== parameters.p_request_id
-        ) {
+        if (transactionId !== parameters.p_request_id) {
 
           showPaymentMessage(
-            "Conferma non ricevuta. " +
-            "Verifica nuovamente l'operazione.",
+            "Conferma non ricevuta. Verifica l'operazione.",
             "error"
           );
 
           return;
         }
 
-        const amount = formatMoney(
-          parameters.p_amount
-        );
+        const amount = formatMoney(parameters.p_amount);
 
-        let successMessage;
+        let message = bankMode
+          ? parameters.p_direction === "receive"
+            ? "Hai ricevuto " + amount + " dalla banca!"
+            : "Pagamento di " + amount + " alla banca effettuato!"
+          : "Pagamento di " + amount + " a " +
+            recipientName + " effettuato correttamente!";
 
-        if (isBankOperation) {
+        if (!clearPendingPayment()) {
 
-          successMessage =
-            parameters.p_direction === "receive"
-              ? "Hai ricevuto " + amount +
-                " dalla banca!"
-              : "Pagamento di " + amount +
-                " alla banca effettuato!";
-
-        } else {
-
-          successMessage =
-            "Pagamento di " + amount +
-            " a " + recipientName +
-            " effettuato correttamente!";
+          message +=
+            " Conferma ricevuta, ma la richiesta salvata " +
+            "non è stata rimossa. Ripeti la verifica.";
         }
 
-        const cleared = clearPendingPayment();
-
-        if (!cleared) {
-
-          successMessage +=
-            " La conferma è arrivata, ma non è stato " +
-            "possibile cancellare la richiesta salvata. " +
-            "Ripeti la verifica prima di una nuova operazione.";
-        }
-
-        showPaymentMessage(
-          successMessage,
-          "success"
-        );
+        showPaymentMessage(message, "success");
 
         await loadPlayers(true);
 
-        if (isHistoryOpen()) {
-          loadHistory(true);
-        }
+        if (isHistoryOpen()) loadHistory(true);
 
       } catch (error) {
 
         showPaymentMessage(
-          "Connessione interrotta. Verifica la stessa " +
-          "operazione prima di effettuarne un'altra.",
+          "Connessione interrotta. Verifica la stessa operazione.",
           "error"
         );
 
@@ -1831,9 +2306,7 @@
       }
     }
 
-    $("paymentForm").addEventListener(
-      "submit", sendPayment
-    );
+    $("paymentForm").addEventListener("submit", sendPayment);
 
     $("sendMoneyButton").addEventListener(
       "click", () => openPaymentForm("transfer")
@@ -1843,14 +2316,11 @@
       "click", () => openPaymentForm("bank")
     );
 
-    $("closePaymentButton").addEventListener(
-      "click", () => {
+    $("closePaymentButton").addEventListener("click", () => {
+      $("paymentSection").classList.add("hidden");
+    });
 
-        $("paymentSection").classList.add("hidden");
-      }
-    );
-
-    // INTERROMPI REALTIME
+    // REALTIME
 
     async function stopRealtime() {
 
@@ -1858,12 +2328,9 @@
       playersChannel = null;
 
       if (oldChannel) {
-
         await client.removeChannel(oldChannel);
       }
     }
-
-    // ATTIVA REALTIME
 
     async function startRealtime() {
 
@@ -1881,67 +2348,43 @@
 
       playersChannel = channel;
 
-      function isCurrentChannel() {
-
-        return (
-          currentGameId === gameId &&
-          playersChannel === channel
-        );
+      function currentChannel() {
+        return currentGameId === gameId &&
+          playersChannel === channel;
       }
 
       function refreshPlayers() {
-
-        if (isCurrentChannel()) {
-
-          loadPlayers(true);
-        }
+        if (currentChannel()) loadPlayers(true);
       }
 
       function refreshTransactions() {
-
-        if (
-          isCurrentChannel() &&
-          isHistoryOpen()
-        ) {
-
+        if (currentChannel() && isHistoryOpen()) {
           loadHistory(true);
         }
       }
 
       channel
-        .on(
-          "postgres_changes",
-          {
-            event: "INSERT",
-            schema: "public",
-            table: "game_members",
-            filter: "game_id=eq." + gameId
-          },
-          refreshPlayers
-        )
-        .on(
-          "postgres_changes",
-          {
-            event: "UPDATE",
-            schema: "public",
-            table: "game_members",
-            filter: "game_id=eq." + gameId
-          },
-          refreshPlayers
-        )
-        .on(
-          "postgres_changes",
-          {
-            event: "INSERT",
-            schema: "public",
-            table: "transactions",
-            filter: "game_id=eq." + gameId
-          },
-          refreshTransactions
-        )
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "game_members",
+          filter: "game_id=eq." + gameId
+        }, refreshPlayers)
+        .on("postgres_changes", {
+          event: "UPDATE",
+          schema: "public",
+          table: "game_members",
+          filter: "game_id=eq." + gameId
+        }, refreshPlayers)
+        .on("postgres_changes", {
+          event: "INSERT",
+          schema: "public",
+          table: "transactions",
+          filter: "game_id=eq." + gameId
+        }, refreshTransactions)
         .subscribe(status => {
 
-          if (!isCurrentChannel()) return;
+          if (!currentChannel()) return;
 
           if (status === "SUBSCRIBED") {
 
@@ -1952,26 +2395,19 @@
 
             loadPlayers(true);
 
-            if (isHistoryOpen()) {
-
-              loadHistory(true);
-            }
+            if (isHistoryOpen()) loadHistory(true);
 
           } else if (
-            status === "CHANNEL_ERROR" ||
-            status === "TIMED_OUT" ||
-            status === "CLOSED"
+            ["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"]
+              .includes(status)
           ) {
 
-            setLiveStatus(
-              "REALTIME NON CONNESSO",
-              "offline"
-            );
+            setLiveStatus("REALTIME NON CONNESSO", "offline");
           }
         });
     }
 
-    // MEMORIZZA PARTITA
+    // PARTITE
 
     async function saveLastGame(gameId) {
 
@@ -1993,8 +2429,6 @@
       return true;
     }
 
-    // APRI PARTITA
-
     async function openGame(game, remember = true) {
 
       if (!game?.game_id) {
@@ -2012,6 +2446,7 @@
       loadVersion++;
 
       resetHistory();
+      resetCards();
 
       $("dashboard").classList.remove("hidden");
       $("gameInfo").classList.remove("hidden");
@@ -2020,14 +2455,12 @@
       $("gameCode").textContent = game.invite_code;
 
       $("playersList").textContent = "";
-
       $("paymentSection").classList.add("hidden");
       $("paymentMessage").className = "hidden";
 
       $("paymentForm").reset();
 
       updatePersonalAccount(null);
-
       restorePendingPayment();
 
       setLiveStatus("CONNESSIONE IN CORSO");
@@ -2037,16 +2470,14 @@
       let saved = true;
 
       if (remember) {
-
         saved = await saveLastGame(game.game_id);
       }
 
       await startRealtime();
+      await restoreCard();
 
       return loaded && saved;
     }
-
-    // RIPRISTINA LA PARTITA
 
     async function restoreLastGame(lastGameId) {
 
@@ -2058,74 +2489,46 @@
         .eq("id", lastGameId)
         .maybeSingle();
 
-      if (error) {
+      if (error || !game) {
 
         showMessage(
-          "Errore nel recupero della partita: " +
-          error.message
+          error
+            ? "Errore recupero: " + error.message
+            : "L'ultima partita non è più disponibile."
         );
 
         return false;
       }
 
-      if (!game) {
-
-        showMessage(
-          "L'ultima partita non è più disponibile."
-        );
-
-        return false;
-      }
-
-      const loaded = await openGame(
-        {
-          game_id: game.id,
-          invite_code: game.invite_code
-        },
-        false
-      );
+      const loaded = await openGame({
+        game_id: game.id,
+        invite_code: game.invite_code
+      }, false);
 
       if (loaded) {
-
-        showMessage(
-          "La tua partita è stata ripristinata!"
-        );
+        showMessage("La tua partita è stata ripristinata!");
       }
 
       return loaded;
     }
 
-    // CREA PARTITA
-
     async function createGame() {
 
-      if (gameBusy || paymentBusy) return;
+      if (gameBusy || paymentBusy || cardBusy) return;
 
       setGameBusy(true);
 
       try {
 
-        const { data, error } =
-          await client.rpc("create_game");
+        const { data, error } = await client.rpc("create_game");
 
-        if (error) {
+        if (error) throw error;
 
-          showMessage("Errore: " + error.message);
+        const game = Array.isArray(data) ? data[0] : data;
 
-          return;
-        }
+        if (await openGame(game)) {
 
-        const game = Array.isArray(data)
-          ? data[0]
-          : data;
-
-        const loaded = await openGame(game);
-
-        if (loaded) {
-
-          showMessage(
-            "Partita creata e memorizzata!"
-          );
+          showMessage("Partita creata e memorizzata!");
         }
 
       } catch (error) {
@@ -2138,19 +2541,15 @@
       }
     }
 
-    // UNISCITI A UNA PARTITA
-
     async function joinGame() {
 
-      if (gameBusy || paymentBusy) return;
+      if (gameBusy || paymentBusy || cardBusy) return;
 
-      const code = $("inviteCode")
-        .value.trim().toUpperCase();
+      const code = $("inviteCode").value.trim().toUpperCase();
 
       if (!code) {
 
         showMessage("Inserisci un codice d'invito.");
-
         return;
       }
 
@@ -2163,22 +2562,11 @@
           { p_invite_code: code }
         );
 
-        if (error) {
+        if (error) throw error;
 
-          showMessage(
-            "Impossibile unirsi: " + error.message
-          );
+        const game = Array.isArray(data) ? data[0] : data;
 
-          return;
-        }
-
-        const game = Array.isArray(data)
-          ? data[0]
-          : data;
-
-        const loaded = await openGame(game);
-
-        if (loaded) {
+        if (await openGame(game)) {
 
           showMessage(
             "Ti sei unito alla partita. Partita memorizzata!"
@@ -2195,7 +2583,7 @@
       }
     }
 
-    // CARICA GIOCATORI E SALDI
+    // GIOCATORI E SALDI
 
     async function loadPlayers(silent = false) {
 
@@ -2233,35 +2621,10 @@
           version !== loadVersion
         ) return false;
 
-        if (error) {
-
-          currentPlayers = [];
-
-          updatePersonalAccount(null);
-
-          list.textContent =
-            "Errore nel caricamento: " + error.message;
-
-          showMessage(
-            "Errore giocatori: " + error.message +
-            (error.code ? " (" + error.code + ")" : "")
-          );
-
-          return false;
-        }
+        if (error) throw error;
 
         currentPlayers = data || [];
-
         list.innerHTML = "";
-
-        if (currentPlayers.length === 0) {
-
-          updatePersonalAccount(null);
-
-          list.textContent = "Nessun giocatore trovato.";
-
-          return false;
-        }
 
         const ownPlayer = currentPlayers.find(
           player => player.user_id === userId
@@ -2279,48 +2642,38 @@
             ? "player-item personal"
             : "player-item";
 
-          const nickname =
-            document.createElement("strong");
+          const nickname = document.createElement("strong");
 
           nickname.textContent = player.nickname +
             (isPersonal ? " (Tu)" : "");
 
-          const balance =
-            document.createElement("span");
+          const balance = document.createElement("span");
+          balance.textContent = formatMoney(player.balance);
 
-          balance.textContent =
-            formatMoney(player.balance);
+          const status = document.createElement("small");
 
-          const status =
-            document.createElement("small");
-
-          status.textContent =
-            player.status === "bankrupt"
-              ? "Bancarotta"
-              : "Attivo";
+          status.textContent = player.status === "bankrupt"
+            ? "Bancarotta"
+            : "Attivo";
 
           if (player.status === "bankrupt") {
 
             status.className = "bankrupt";
           }
 
-          item.appendChild(nickname);
-          item.appendChild(balance);
-          item.appendChild(status);
-
+          item.append(nickname, balance, status);
           list.appendChild(item);
         });
 
         if (isHistoryOpen() && historyRows.length) {
-
           renderHistory();
         }
 
         if (!ownPlayer) {
 
-          showMessage(
-            "Il tuo conto non è stato trovato nella partita."
-          );
+          if (!currentPlayers.length) {
+            list.textContent = "Nessun giocatore trovato.";
+          }
 
           return false;
         }
@@ -2336,14 +2689,12 @@
         ) {
 
           currentPlayers = [];
-
           updatePersonalAccount(null);
 
-          list.textContent = "Errore: " + error.message;
+          list.textContent =
+            "Errore giocatori: " + error.message;
 
-          showMessage(
-            "Errore giocatori: " + error.message
-          );
+          showMessage("Errore: " + error.message);
         }
 
         return false;
@@ -2351,86 +2702,59 @@
       } finally {
 
         if (version === loadVersion) {
-
           button.disabled = false;
         }
       }
     }
 
-    // PULSANTI PARTITA
+    $("createGameButton").addEventListener("click", createGame);
+    $("joinGameButton").addEventListener("click", joinGame);
 
-    $("createGameButton").addEventListener(
-      "click", createGame
-    );
+    $("showPlayersButton").addEventListener("click", () => {
 
-    $("joinGameButton").addEventListener(
-      "click", joinGame
-    );
+      $("playersSection").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    });
 
-    $("showPlayersButton").addEventListener(
-      "click", () => {
+    $("refreshPlayersButton").addEventListener("click", async () => {
 
-        $("playersSection").scrollIntoView({
-          behavior: "smooth",
-          block: "start"
-        });
+      if (await loadPlayers()) {
+        showMessage("Lista giocatori aggiornata!");
       }
-    );
+    });
 
-    $("refreshPlayersButton").addEventListener(
-      "click", async () => {
+    $("copyCodeButton").addEventListener("click", async () => {
 
-        const loaded = await loadPlayers();
+      try {
 
-        if (loaded) {
+        await navigator.clipboard.writeText(
+          $("gameCode").textContent
+        );
 
-          showMessage("Lista giocatori aggiornata!");
-        }
+        showMessage("Codice copiato!");
+
+      } catch (error) {
+
+        showMessage("Non è stato possibile copiare il codice.");
       }
-    );
+    });
 
-    $("copyCodeButton").addEventListener(
-      "click", async () => {
+    document.addEventListener("visibilitychange", async () => {
 
-        try {
+      if (
+        document.visibilityState === "visible" &&
+        currentGameId
+      ) {
 
-          await navigator.clipboard.writeText(
-            $("gameCode").textContent
-          );
+        await loadPlayers(true);
 
-          showMessage("Codice copiato!");
-
-        } catch (error) {
-
-          showMessage(
-            "Non è stato possibile copiare il codice."
-          );
-        }
+        if (isHistoryOpen()) loadHistory(true);
       }
-    );
+    });
 
-    // AGGIORNA QUANDO SI TORNA SU SAFARI
-
-    document.addEventListener(
-      "visibilitychange",
-      async () => {
-
-        if (
-          document.visibilityState === "visible" &&
-          currentGameId
-        ) {
-
-          await loadPlayers(true);
-
-          if (isHistoryOpen()) {
-
-            loadHistory(true);
-          }
-        }
-      }
-    );
-
-    // MOSTRA ACCOUNT
+    // ACCESSO E ACCOUNT
 
     function setLoggedIn(nickname) {
 
@@ -2444,12 +2768,9 @@
       $("message").classList.add("hidden");
     }
 
-    // CARICA PROFILO E PARTITA
-
     async function loadAccount(user) {
 
       currentUserId = user.id;
-
       setGameBusy(true);
 
       try {
@@ -2466,25 +2787,14 @@
           user.email
         );
 
-        if (error) {
-
-          showMessage(
-            "Errore nel caricamento del profilo: " +
-            error.message
-          );
-
-          return;
-        }
+        if (error) throw error;
 
         if (!profile) {
-
           showMessage("Profilo non trovato.");
-
           return;
         }
 
         if (profile.last_game_id) {
-
           await restoreLastGame(profile.last_game_id);
         }
 
@@ -2493,8 +2803,6 @@
         setGameBusy(false);
       }
     }
-
-    // SCHERMATA DI ACCESSO
 
     function setLoggedOut() {
 
@@ -2509,18 +2817,17 @@
       registering = false;
 
       resetHistory();
+      resetCards();
 
       $("auth").classList.remove("hidden");
       $("intro").classList.remove("hidden");
-
       $("account").classList.add("hidden");
       $("dashboard").classList.add("hidden");
 
       $("loginForm").classList.remove("hidden");
       $("registerForm").classList.add("hidden");
 
-      $("formTitle").textContent =
-        "Accedi al tuo conto";
+      $("formTitle").textContent = "Accedi al tuo conto";
 
       $("switchButton").textContent =
         "Non hai un account? Registrati";
@@ -2548,185 +2855,132 @@
       setLiveStatus("CONNESSIONE IN CORSO");
     }
 
-    // CAMBIA REGISTRAZIONE / ACCESSO
+    $("switchButton").addEventListener("click", () => {
 
-    $("switchButton").addEventListener(
-      "click", () => {
+      if (authBusy) return;
 
-        if (authBusy) return;
+      registering = !registering;
 
-        registering = !registering;
+      $("loginForm").classList.toggle("hidden", registering);
+      $("registerForm").classList.toggle("hidden", !registering);
 
-        $("loginForm").classList.toggle(
-          "hidden", registering
-        );
+      $("formTitle").textContent = registering
+        ? "Crea il tuo account"
+        : "Accedi al tuo conto";
 
-        $("registerForm").classList.toggle(
-          "hidden", !registering
-        );
+      $("switchButton").textContent = registering
+        ? "Hai già un account? Accedi"
+        : "Non hai un account? Registrati";
 
-        $("formTitle").textContent = registering
-          ? "Crea il tuo account"
-          : "Accedi al tuo conto";
+      $("message").classList.add("hidden");
+    });
 
-        $("switchButton").textContent = registering
-          ? "Hai già un account? Accedi"
-          : "Non hai un account? Registrati";
+    $("registerForm").addEventListener("submit", async event => {
 
-        $("message").classList.add("hidden");
+      event.preventDefault();
+
+      if (authBusy) return;
+
+      const nickname = $("nickname").value.trim();
+      const email = $("registerEmail").value.trim();
+      const password = $("registerPassword").value;
+
+      if (!nickname) {
+
+        showMessage("Inserisci un nickname.");
+        return;
       }
-    );
 
-    // REGISTRAZIONE
+      setAuthBusy(true);
 
-    $("registerForm").addEventListener(
-      "submit", async event => {
+      try {
 
-        event.preventDefault();
+        const { data, error } = await client.auth.signUp({
+          email,
+          password,
+          options: { data: { nickname } }
+        });
 
-        if (authBusy) return;
+        if (error) throw error;
 
-        const nickname = $("nickname").value.trim();
-        const email = $("registerEmail").value.trim();
-        const password = $("registerPassword").value;
+        if (data.session) {
 
-        if (!nickname) {
+          await loadAccount(data.session.user);
 
-          showMessage("Inserisci un nickname.");
+        } else {
 
-          return;
+          showMessage(
+            "Account creato! Controlla la tua email " +
+            "e conferma la registrazione prima di accedere."
+          );
         }
 
-        setAuthBusy(true);
+      } catch (error) {
 
-        try {
+        showMessage("Registrazione: " + error.message);
 
-          const { data, error } =
-            await client.auth.signUp({
-              email,
-              password,
-              options: {
-                data: { nickname }
-              }
-            });
+      } finally {
 
-          if (error) {
-
-            showMessage(
-              "Registrazione non riuscita: " +
-              error.message
-            );
-
-            return;
-          }
-
-          if (data.session) {
-
-            await loadAccount(data.session.user);
-
-          } else {
-
-            showMessage(
-              "Account creato! Controlla la tua email " +
-              "e conferma la registrazione prima di accedere."
-            );
-          }
-
-        } catch (error) {
-
-          showMessage("Errore: " + error.message);
-
-        } finally {
-
-          setAuthBusy(false);
-        }
+        setAuthBusy(false);
       }
-    );
+    });
 
-    // LOGIN
+    $("loginForm").addEventListener("submit", async event => {
 
-    $("loginForm").addEventListener(
-      "submit", async event => {
+      event.preventDefault();
 
-        event.preventDefault();
+      if (authBusy) return;
 
-        if (authBusy) return;
+      setAuthBusy(true);
 
-        const email = $("loginEmail").value.trim();
-        const password = $("loginPassword").value;
+      try {
 
-        setAuthBusy(true);
-
-        try {
-
-          const { data, error } =
-            await client.auth.signInWithPassword({
-              email,
-              password
-            });
-
-          if (error) {
-
-            showMessage(
-              "Accesso non riuscito: " + error.message
-            );
-
-            return;
-          }
-
-          await loadAccount(data.user);
-
-        } catch (error) {
-
-          showMessage("Errore: " + error.message);
-
-        } finally {
-
-          setAuthBusy(false);
-        }
-      }
-    );
-
-    // LOGOUT
-
-    $("logoutButton").addEventListener(
-      "click", async () => {
-
-        if (paymentBusy || gameBusy) return;
-
-        setGameBusy(true);
-
-        try {
-
-          const { error } = await client.auth.signOut({
-            scope: "local"
+        const { data, error } =
+          await client.auth.signInWithPassword({
+            email: $("loginEmail").value.trim(),
+            password: $("loginPassword").value
           });
 
-          if (error) {
+        if (error) throw error;
 
-            showMessage(
-              "Errore durante l'uscita: " + error.message
-            );
+        await loadAccount(data.user);
 
-            return;
-          }
+      } catch (error) {
 
-          setLoggedOut();
+        showMessage("Accesso non riuscito: " + error.message);
 
-          await stopRealtime();
+      } finally {
 
-        } catch (error) {
-
-          showMessage("Errore: " + error.message);
-
-        } finally {
-
-          setGameBusy(false);
-        }
+        setAuthBusy(false);
       }
-    );
+    });
 
-    // CONTROLLO SESSIONE
+    $("logoutButton").addEventListener("click", async () => {
+
+      if (paymentBusy || gameBusy || cardBusy) return;
+
+      setGameBusy(true);
+
+      try {
+
+        const { error } = await client.auth.signOut({
+          scope: "local"
+        });
+
+        if (error) throw error;
+
+        setLoggedOut();
+        await stopRealtime();
+
+      } catch (error) {
+
+        showMessage("Errore durante l'uscita: " + error.message);
+
+      } finally {
+
+        setGameBusy(false);
+      }
+    });
 
     async function checkSession() {
 
@@ -2734,24 +2988,17 @@
 
       try {
 
-        const { data, error } =
-          await client.auth.getSession();
+        const { data, error } = await client.auth.getSession();
 
-        if (error) {
-
-          showMessage("Errore sessione: " + error.message);
-
-          return;
-        }
+        if (error) throw error;
 
         if (data.session) {
-
           await loadAccount(data.session.user);
         }
 
       } catch (error) {
 
-        showMessage("Errore: " + error.message);
+        showMessage("Errore sessione: " + error.message);
 
       } finally {
 
